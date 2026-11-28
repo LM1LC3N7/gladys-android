@@ -84,7 +84,9 @@ JDK 17+ and the Android SDK (platform 37):
 ./gradlew assembleRelease                              # unsigned without the signing variables
 ```
 
-Releases: [docs/release.md](docs/release.md).
+Releases: [docs/release.md](docs/release.md). Quality gates of the CI (no
+Google, permissions, WebView hardening, battery, emulator test without Google
+services): [docs/ci.md](docs/ci.md).
 
 ## License
 

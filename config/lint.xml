@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Shared Lint configuration, used by CI unless the module sets its own lintConfig. -->
+<lint>
+    <!-- Security-critical checks: always fatal. -->
+    <issue id="JavascriptInterface" severity="fatal" />
+    <issue id="AddJavascriptInterface" severity="fatal" />
+    <issue id="WebViewApiAvailability" severity="error" />
+    <issue id="SSLCertificateSocketFactoryCreateSocket" severity="fatal" />
+    <issue id="SSLCertificateSocketFactoryGetInsecure" severity="fatal" />
+    <issue id="TrustAllX509TrustManager" severity="fatal" />
+    <issue id="BadHostnameVerifier" severity="fatal" />
+    <issue id="AllowAllHostnameVerifier" severity="fatal" />
+    <issue id="InsecureBaseConfiguration" severity="error" />
+    <issue id="UnsafeProtectedBroadcastReceiver" severity="fatal" />
+    <issue id="ExportedContentProvider" severity="fatal" />
+    <issue id="ExportedService" severity="fatal" />
+    <issue id="ExportedReceiver" severity="fatal" />
+    <issue id="HardcodedDebugMode" severity="fatal" />
+    <issue id="AllowBackup" severity="error" />
+    <issue id="DataExtractionRules" severity="error" />
+    <issue id="WorldReadableFiles" severity="fatal" />
+    <issue id="WorldWriteableFiles" severity="fatal" />
+    <issue id="PackagedPrivateKey" severity="fatal" />
+    <issue id="SecretInSource" severity="fatal" />
+    <issue id="UnsafeDynamicallyLoadedCode" severity="fatal" />
+    <issue id="UnsafeNativeCodeLocation" severity="fatal" />
+    <issue id="UnspecifiedRegisterReceiverFlag" severity="fatal" />
+    <issue id="WakelockTimeout" severity="fatal" />
+    <issue id="Wakelock" severity="fatal" />
+    <issue id="ProtectedPermissions" severity="fatal" />
+</lint>

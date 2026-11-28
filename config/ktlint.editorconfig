@@ -1,0 +1,11 @@
+# Default ktlint settings used by CI. A project .editorconfig overrides them.
+# intellij_idea = the official Kotlin coding conventions (the project's style).
+root = true
+
+[*.{kt,kts}]
+ktlint_code_style = intellij_idea
+max_line_length = 140
+# Signatures and expression bodies: wrapped by the IDE formatter, not forced
+# onto one line. Blank lines inside `when`: left to the author.
+ktlint_standard_function-signature = disabled
+ktlint_standard_blank-line-between-when-conditions = disabled

@@ -1,0 +1,42 @@
+// Gradle init script injected by CI (--init-script config/ci.init.gradle).
+// It hardens the build WITHOUT touching the app's own build files:
+//   * Android Lint: abort on error, warnings are errors, SARIF report,
+//     release builds checked, dependencies checked.
+//   * Kotlin/Java compilation: warnings are errors.
+// Rules the app itself configures (e.g. lintConfig, baseline) are kept.
+
+allprojects { p ->
+    ['com.android.application', 'com.android.library'].each { pluginId ->
+        p.pluginManager.withPlugin(pluginId) {
+            p.android.lint {
+                abortOnError = true
+                warningsAsErrors = true
+                checkReleaseBuilds = true
+                checkDependencies = true
+                checkTestSources = false
+                sarifReport = true
+                htmlReport = true
+                xmlReport = false
+                // Version-freshness checks depend on the network and on the date,
+                // they would break CI randomly: Dependabot owns version updates.
+                disable.addAll(['GradleDependency', 'NewerVersionAvailable', 'AndroidGradlePluginVersion'])
+                // Opt-in checks that matter for a secure WebView app.
+                enable.addAll(['StopShip', 'UnsafeImplicitIntentLaunch', 'EasterEgg',
+                               'WrongThreadInterprocedural'])
+                def shared = p.rootProject.file('config/lint.xml')
+                if (lintConfig == null && shared.exists()) {
+                    lintConfig = shared
+                }
+            }
+        }
+    }
+
+    p.tasks.withType(JavaCompile).configureEach {
+        options.compilerArgs.addAll(['-Xlint:all', '-Werror'])
+    }
+    p.tasks.configureEach { t ->
+        if (t.name.startsWith('compile') && t.name.endsWith('Kotlin') && t.hasProperty('compilerOptions')) {
+            t.compilerOptions.allWarningsAsErrors.set(true)
+        }
+    }
+}

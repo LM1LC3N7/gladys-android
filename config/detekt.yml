@@ -1,0 +1,51 @@
+# Detekt overrides on top of the default config (--build-upon-default-config).
+# Zero tolerance: any issue fails CI.
+build:
+  maxIssues: 0
+
+config:
+  validation: true
+  warningsAsErrors: true
+
+complexity:
+  LongMethod:
+    threshold: 60
+  TooManyFunctions:
+    thresholdInClasses: 20
+    thresholdInFiles: 20
+    # Lifecycle callbacks of an Activity/View are imposed by the framework.
+    ignoreOverridden: true
+
+exceptions:
+  TooGenericExceptionCaught:
+    active: true
+  SwallowedException:
+    active: true
+
+potential-bugs:
+  LateinitUsage:
+    active: true
+    ignoreOnClassesPattern: '.*(Activity|Fragment|Service|Application)$'
+  UnsafeCallOnNullableType:
+    active: true
+
+style:
+  ForbiddenComment:
+    active: false
+  ReturnCount:
+    # Early returns ("guard clauses", `?: return`) are idiomatic Kotlin.
+    max: 4
+    excludeGuardClauses: true
+  MagicNumber:
+    ignoreNumbers: ['-1', '0', '1', '2', '80', '443']
+    ignorePropertyDeclaration: true
+    ignoreCompanionObjectPropertyDeclaration: true
+  MaxLineLength:
+    maxLineLength: 140
+  ForbiddenMethodCall:
+    active: true
+    methods:
+      - reason: 'Prints to stdout; use android.util.Log behind a debug guard.'
+        value: 'kotlin.io.println'
+      - reason: 'Prints to stdout; use android.util.Log behind a debug guard.'
+        value: 'kotlin.io.print'
