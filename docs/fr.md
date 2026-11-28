@@ -76,8 +76,11 @@ Bitwarden...) remplissent ces formulaires via le service de saisie automatique
 d'Android sur Gladys Plus (HTTPS). La WebView ne leur présente jamais une page en
 HTTP (`http://gladys.lan`) : la page de connexion de la Gladys de la maison en
 HTTP ouvre donc un formulaire natif qu'ils remplissent, que l'application saisit
-dans la page et envoie (rien n'est conservé). *Saisir plutôt dans la page* le
-ferme ; le bouton du bandeau le rouvre.
+dans la page et envoie (rien n'est conservé), puis affiche *Connexion…* jusqu'à
+la réponse de Gladys (un refus s'affiche dans le formulaire). *Utiliser la page
+de Gladys* le ferme ; le bouton du bandeau le rouvre. Chromium ne présente aux
+gestionnaires que les pages HTTPS au certificat valide : avec HTTPS à la maison,
+la page elle-même est remplie.
 
 **Langue** : français ou anglais, selon le téléphone. Sur Android 13+,
 Paramètres, Applications, Gladys, Langue la choisit pour cette application

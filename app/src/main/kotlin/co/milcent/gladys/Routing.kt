@@ -141,6 +141,9 @@ object Timing {
     /** A page that is not a login page, still shown this long after loading, has a session. */
     const val SESSION_STABLE_MS = 3_000L
 
+    /** A login still on the login page this long after it was sent was refused. */
+    const val LOGIN_ANSWER_MS = 4_000L
+
     /** How long the "ready" message stays once both sessions exist. */
     const val READY_MESSAGE_MS = 5_000L
 

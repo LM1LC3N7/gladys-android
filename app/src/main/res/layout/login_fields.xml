@@ -1,56 +1,111 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Native login fields for the Gladys at home in HTTP: password managers fill these,
-     not the page (see LoginScript). Added to the panel only while shown. -->
+     not the page (Chromium never offers an HTTP page to them, see LoginScript). Added to
+     the panel only while shown. Material 3 outlined fields with leading icons. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical">
+    android:orientation="vertical"
+    android:paddingTop="32dp">
 
-    <TextView
-        style="@style/Text.LabelLarge"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="32dp"
-        android:labelFor="@id/login_email"
-        android:text="@string/login_email" />
-
-    <EditText
-        android:id="@+id/login_email"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="56dp"
-        android:layout_marginTop="8dp"
-        android:autofillHints="username"
+        android:addStatesFromChildren="true"
         android:background="@drawable/text_field"
-        android:fontFamily="sans-serif"
-        android:imeOptions="actionNext"
-        android:importantForAutofill="yes"
-        android:inputType="textEmailAddress"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
-        android:textColor="@color/on_surface"
-        android:textSize="16sp" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingEnd="4dp">
+
+        <ImageView
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_mail" />
+
+        <EditText
+            android:id="@+id/login_email"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:autofillHints="username"
+            android:background="@null"
+            android:fontFamily="sans-serif"
+            android:hint="@string/login_email"
+            android:imeOptions="actionNext"
+            android:importantForAutofill="yes"
+            android:inputType="textEmailAddress"
+            android:paddingStart="16dp"
+            android:paddingEnd="12dp"
+            android:textColor="@color/on_surface"
+            android:textSize="16sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_marginTop="16dp"
+        android:addStatesFromChildren="true"
+        android:background="@drawable/text_field"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingEnd="4dp">
+
+        <ImageView
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_lock" />
+
+        <EditText
+            android:id="@+id/login_password"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:autofillHints="password"
+            android:background="@null"
+            android:fontFamily="sans-serif"
+            android:hint="@string/login_password"
+            android:imeOptions="actionDone"
+            android:importantForAutofill="yes"
+            android:inputType="textPassword"
+            android:paddingStart="16dp"
+            android:paddingEnd="8dp"
+            android:textColor="@color/on_surface"
+            android:textSize="16sp" />
+
+        <ImageButton
+            android:id="@+id/login_show_password"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/button_text"
+            android:contentDescription="@string/login_show_password"
+            android:src="@drawable/ic_visibility" />
+    </LinearLayout>
 
     <TextView
-        style="@style/Text.LabelLarge"
+        android:id="@+id/login_error"
+        style="@style/Text.BodyMedium"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:accessibilityLiveRegion="assertive"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:textColor="@color/error"
+        android:visibility="gone" />
+
+    <TextView
+        style="@style/Text.BodyMedium"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        android:labelFor="@id/login_password"
-        android:text="@string/login_password" />
-
-    <EditText
-        android:id="@+id/login_password"
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:layout_marginTop="8dp"
-        android:autofillHints="password"
-        android:background="@drawable/text_field"
-        android:fontFamily="sans-serif"
-        android:imeOptions="actionDone"
-        android:importantForAutofill="yes"
-        android:inputType="textPassword"
+        android:drawableStart="@drawable/ic_key"
+        android:drawablePadding="12dp"
+        android:gravity="center_vertical"
         android:paddingStart="16dp"
         android:paddingEnd="16dp"
-        android:textColor="@color/on_surface"
-        android:textSize="16sp" />
+        android:text="@string/login_hint" />
 </LinearLayout>

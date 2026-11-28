@@ -1,5 +1,11 @@
 # Third party notices
 
+## Material icons
+
+`ic_mail.xml`, `ic_lock.xml`, `ic_visibility.xml`, `ic_key.xml` are
+[Material icons](https://github.com/google/material-design-icons) by Google,
+Apache License 2.0.
+
 ## Gladys Assistant logo
 
 The app icon and the logo shown in the app (`app/src/main/res/drawable/gladys_logo.xml`,

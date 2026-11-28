@@ -46,15 +46,19 @@
     <string name="status_ready">C\'est prêt : l\'application ouvre Gladys à la maison ou par Gladys Plus, selon le réseau.</string>
 
     <string name="login_fill">Remplir avec mon gestionnaire de mots de passe</string>
-    <string name="login_title">Connexion à votre Gladys à la maison</string>
-    <string name="login_text">Votre gestionnaire de mots de passe peut remplir ces champs : la page de votre Gladys à la maison, en HTTP, ne le permet pas.</string>
-    <string name="login_hint">L\'application les saisit dans la page de connexion de %1$s et l\'envoie. Ils ne sont pas conservés.</string>
+    <string name="login_title">Connexion</string>
+    <string name="login_text">Votre Gladys à la maison · %1$s</string>
+    <string name="login_hint">Votre gestionnaire de mots de passe peut remplir ces champs. L\'application ne conserve rien.</string>
     <string name="login_email">E-mail</string>
     <string name="login_password">Mot de passe</string>
     <string name="login_submit">Se connecter</string>
-    <string name="login_type_in_page">Saisir plutôt dans la page</string>
+    <string name="login_type_in_page">Utiliser la page de Gladys</string>
     <string name="login_no_fields">Le formulaire de connexion de Gladys est introuvable.</string>
 
+    <string name="login_busy">Connexion…</string>
+    <string name="login_refused">Connexion refusée : vérifiez l\'e-mail et le mot de passe.</string>
+    <string name="login_show_password">Afficher le mot de passe</string>
+    <string name="login_hide_password">Masquer le mot de passe</string>
     <string name="no_app_for_link">Aucune application ne peut ouvrir ce lien.</string>
     <string name="url_plus_offer">https://gladysassistant.com/fr/plus/</string>
 </resources>

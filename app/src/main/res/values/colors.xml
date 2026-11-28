@@ -16,4 +16,5 @@
     <color name="inverse_surface">#2F3036</color>
     <color name="inverse_on_surface">#F1F0F7</color>
     <color name="inverse_primary">#B2C5FF</color>
+    <color name="error">#BA1A1A</color>
 </resources>

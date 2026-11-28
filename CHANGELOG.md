@@ -26,7 +26,9 @@ All notable changes are documented here. The format follows
   HTTPS, and for the Gladys at home in HTTP (which Chromium never offers to
   autofill) a native form they fill, opened at once on its login page and
   typed into it by the app; the form exists only while shown, so that it never
-  hides the page of Gladys Plus from password managers.
+  hides the page of Gladys Plus from password managers. Material 3 login
+  screen: icons, show password, "Logging in…" until Gladys answers, refusal
+  shown in the form.
 - User agent ending with `GladysAndroid/<version>`.
 - Per-app language in the Android 13+ settings (English, French; new
   translations are listed by themselves).

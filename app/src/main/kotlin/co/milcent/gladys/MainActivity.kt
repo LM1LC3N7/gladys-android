@@ -13,6 +13,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.text.method.PasswordTransformationMethod
 import android.view.PixelCopy
 import android.view.View
 import android.view.ViewGroup
@@ -31,6 +32,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.TextView
@@ -538,8 +540,8 @@ class MainActivity : Activity() {
         val host = config?.localOrigin?.substringAfter("://") ?: return
         showPanel(
             title = getString(R.string.login_title),
-            text = getString(R.string.login_text),
-            hint = getString(R.string.login_hint, host),
+            text = getString(R.string.login_text, host),
+            hint = null,
             primary = getString(R.string.login_submit) to { submitLocalLogin() },
             back =
                 getString(R.string.login_type_in_page) to {
@@ -553,6 +555,15 @@ class MainActivity : Activity() {
         password.setOnEditorActionListener { _, _, _ ->
             submitLocalLogin()
             true
+        }
+        val toggle = loginSlot.findViewById<ImageButton>(R.id.login_show_password)
+        toggle.setOnClickListener {
+            val shown = password.transformationMethod == null
+            password.transformationMethod = if (shown) PasswordTransformationMethod.getInstance() else null
+            password.setSelection(password.text.length)
+            toggle.contentDescription =
+                getString(if (shown) R.string.login_show_password else R.string.login_hide_password)
+            toggle.alpha = if (shown) 1f else ICON_ACTIVE_ALPHA
         }
         loginEmail = email
         loginPassword = password
@@ -575,15 +586,43 @@ class MainActivity : Activity() {
         }
         // The password manager offers to save what was typed by hand.
         getSystemService(AutofillManager::class.java)?.commit()
+        hideKeyboard()
+        showLoginBusy(true)
         web.evaluateJavascript(LoginScript.fill(email, password)) { result ->
             if (result?.contains(LoginScript.NO_FIELDS) == true) {
                 Toast.makeText(this, R.string.login_no_fields, Toast.LENGTH_LONG).show()
+                loginDismissed = true
+                closeLocalLogin()
             }
         }
-        closeLocalLogin()
+        // The form stays over the page until Gladys answers: leaving the login page closes
+        // it (offerLocalLogin), staying there means a refusal.
+        main.postDelayed(loginOutcome, Timing.LOGIN_ANSWER_MS)
+    }
+
+    private val loginOutcome =
+        Runnable {
+            if (loginEmail == null || !Urls.isLoginPage(web.url)) return@Runnable
+            showLoginBusy(false)
+            loginPassword?.text?.clear()
+            loginSlot.findViewById<TextView>(R.id.login_error)?.let {
+                it.text = getString(R.string.login_refused)
+                it.visibility = View.VISIBLE
+            }
+            loginPassword?.requestFocus()
+        }
+
+    private fun showLoginBusy(busy: Boolean) {
+        panelPrimary.isEnabled = !busy
+        panelPrimary.text = getString(if (busy) R.string.login_busy else R.string.login_submit)
+        loginEmail?.isEnabled = !busy
+        loginPassword?.isEnabled = !busy
+        if (busy) loginSlot.findViewById<View>(R.id.login_error)?.visibility = View.GONE
     }
 
     private fun closeLocalLogin() {
+        main.removeCallbacks(loginOutcome)
+        panelPrimary.isEnabled = true
         removeLoginForm()
         setupBack = null
         hidePanel()
@@ -599,7 +638,11 @@ class MainActivity : Activity() {
 
     /** The native form at once on the login page of the Gladys at home in HTTP. */
     private fun offerLocalLogin(url: String) {
-        if (!Urls.isAuthPage(url)) loginDismissed = false
+        if (!Urls.isAuthPage(url)) {
+            loginDismissed = false
+            // Logged in: the page of Gladys replaces the form.
+            if (loginEmail != null) closeLocalLogin()
+        }
         val http = config?.localOrigin?.startsWith("http:") == true
         if (current != Target.LOCAL || !http || !Urls.isLoginPage(url) || loginDismissed) return
         if (panel.visibility == View.VISIBLE || loginEmail != null) return
@@ -863,6 +906,7 @@ class MainActivity : Activity() {
     private companion object {
         const val REQUEST_FILE = 1
         const val SETUP_STEPS = 2
+        const val ICON_ACTIVE_ALPHA = 0.6f
         const val SERVER_ERROR = 500
         const val FADE_MS = 150L
         const val JPEG_QUALITY = 80

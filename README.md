@@ -65,8 +65,10 @@ Password managers (1Password, Bitwarden...) fill these forms through the
 autofill service of Android on Gladys Plus (HTTPS). The WebView never offers an
 HTTP page (`http://gladys.lan`) to them, so the login page of the Gladys at
 home in HTTP opens a native form that they fill, which the app types into the
-page and sends (nothing is kept). *Type in the page instead* closes it; the
-banner button opens it again.
+page and sends (nothing is kept), then shows *Logging in…* until Gladys answers
+(a refusal is shown in the form). *Use the Gladys page* closes it; the banner
+button opens it again. Chromium only offers HTTPS pages with a valid
+certificate to password managers: with HTTPS at home, the page itself is filled.
 
 **Language**: English or French, following the phone. On Android 13+, Settings,
 Apps, Gladys, Language sets it for this app only. The language of the Gladys
