@@ -1,0 +1,88 @@
+# Gladys for Android
+
+*[Version française](docs/fr.md)*
+
+A very small Android app (about 60 KB) that opens
+[Gladys Assistant](https://gladysassistant.com): **from home** when your Gladys
+answers on your network (`http://gladys.lan` for example), and through
+**[Gladys Plus](https://gladysassistant.com/plus/)** everywhere else. Unofficial.
+
+- **No Google Play Services**, no library: only Android itself and its system
+  WebView. Made for [GrapheneOS](https://grapheneos.org) (Vanadium WebView),
+  works on any Android 10 or newer.
+- **No battery use when closed**: no background service, no scheduled job, no
+  polling. The network is only looked at while the app is on screen.
+- **Two permissions**: Internet and network state. No location (the Wi-Fi name
+  is never read), no notifications, nothing sent to anyone but your Gladys.
+
+## How it works
+
+**First launch**, two questions, asked once:
+
+1. Do you run Gladys at home? If yes, its address (suggested:
+   `http://gladys.lan`).
+2. Are you subscribed to Gladys Plus? Without Gladys at home nor Gladys Plus,
+   the app opens the Gladys Plus page and asks again on the next launch.
+
+The answers never change. To start over: Android settings, Apps, Gladys,
+Storage, *Clear storage* (or reinstall the app).
+
+**Every launch:**
+
+- the last page seen is shown at once (a picture of it, touches blocked), while
+  Gladys loads underneath; it fades out as soon as the real page is drawn;
+- on Wi-Fi, Ethernet or a VPN, the app asks your Gladys at home
+  (`GET /api/v1/ping`, at most 1.5 s, redirects not followed so that a captive
+  portal is not taken for Gladys). It answers: Gladys from home. It does not:
+  Gladys Plus. On mobile data alone, Gladys Plus straight away;
+- the page you were on (`/dashboard/2`...) is reopened, at home or through
+  Gladys Plus;
+- a small message at the bottom always says what is going on (looking for
+  Gladys at home, opening, switching, no network, retrying).
+
+**While the app is on screen**, a change of network (you leave home, you come
+back) switches between Gladys at home and Gladys Plus by itself.
+
+**Back in the app after a while**, the page is told that it was hidden and is
+visible again: the Gladys interface then checks its connection to Gladys (or to
+Gladys Plus), and reconnects it before sending any command, so that turning on
+a light right after coming back works.
+
+You log in once at home and once on Gladys Plus: they are two separate sites
+with their own sessions, both kept by the app.
+
+**Back button**: goes back in Gladys; on the first page, the app goes to the
+background without closing, so the next opening is immediate.
+
+## Limits
+
+- The address at home must be the root of Gladys (`http://host[:port]`), in
+  HTTP or in HTTPS with a certificate the phone trusts (a CA you installed on
+  the phone is accepted for it, never for Gladys Plus).
+- If your home Wi-Fi has no Internet access, Android may keep mobile data as
+  its network and the app then uses Gladys Plus.
+- Links to other sites, downloads and Gladys integrations that log in elsewhere
+  (OAuth) open in your browser.
+
+## Install
+
+With [Obtainium](https://github.com/ImranR98/Obtainium): add the app from
+`https://github.com/LM1LC3N7/gladys-android`. It installs the APK of the latest
+[release](https://github.com/LM1LC3N7/gladys-android/releases) and tells you
+about updates. Each release also carries the SHA-256 of its APK.
+
+## Build
+
+JDK 17+ and the Android SDK (platform 37):
+
+```bash
+./gradlew testDebugUnitTest lintDebug assembleDebug   # app/build/outputs/apk/debug/
+./gradlew assembleRelease                              # unsigned without the signing variables
+```
+
+Releases: [docs/release.md](docs/release.md).
+
+## License
+
+[Apache-2.0](LICENSE). Gladys Assistant and Gladys Plus belong to the Gladys
+Assistant project; this app is not affiliated with it and does not use its logo.

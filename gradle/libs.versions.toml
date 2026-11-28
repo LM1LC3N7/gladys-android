@@ -1,0 +1,11 @@
+# The app has no runtime library of its own: AGP brings the Kotlin standard
+# library (shrunk by R8), JUnit only runs on the build machine.
+[versions]
+agp = "9.5.0"
+junit = "4.13.2"
+
+[libraries]
+junit = { module = "junit:junit", version.ref = "junit" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }

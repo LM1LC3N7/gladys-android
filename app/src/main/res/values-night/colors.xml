@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="accent">#7EA6FF</color>
+    <color name="chip_background">#F2E8EAED</color>
+    <color name="chip_text">#FF202124</color>
+</resources>

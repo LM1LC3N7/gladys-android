@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_welcome">Bienvenue</string>
+    <string name="setup_local_question">Avez-vous Gladys Assistant installé chez vous, sur votre propre réseau ?</string>
+    <string name="setup_local_hint">L\'application l\'utilise alors dès qu\'il répond, par exemple sur le Wi-Fi de la maison, et Gladys Plus partout ailleurs.</string>
+    <string name="setup_address_title">Adresse de votre Gladys à la maison</string>
+    <string name="setup_address_hint">Utilisée uniquement quand elle répond. Gardez la suggestion si elle fonctionne dans votre navigateur à la maison.</string>
+    <string name="setup_address_invalid">Cette adresse n\'est pas valide. Exemple : http://gladys.lan ou http://192.168.1.20</string>
+    <string name="setup_plus_question">Êtes-vous abonné à Gladys Plus ?</string>
+    <string name="setup_plus_hint">Gladys Plus donne accès à votre Gladys de partout, avec un chiffrement de bout en bout.</string>
+    <string name="setup_plus_needed_title">Gladys Plus est nécessaire</string>
+    <string name="setup_plus_needed_text">Sans Gladys à la maison, l\'application ne joint Gladys que par Gladys Plus. Abonnez-vous, puis rouvrez l\'application.</string>
+    <string name="setup_local_only_note">Hors de chez vous, l\'application ne pourra pas joindre votre Gladys sans Gladys Plus.</string>
+    <string name="setup_answers_final">Ces réponses ne se modifient pas ensuite : pour recommencer, effacez les données de l\'application ou réinstallez-la.</string>
+    <string name="yes">Oui</string>
+    <string name="no">Non</string>
+    <string name="next">Continuer</string>
+    <string name="back">Retour</string>
+    <string name="discover_plus">Découvrir Gladys Plus</string>
+
+    <string name="status_looking_home">Recherche de Gladys à la maison…</string>
+    <string name="status_loading_home">Ouverture de Gladys (maison)…</string>
+    <string name="status_loading_plus">Ouverture de Gladys Plus…</string>
+    <string name="status_switch_home">Réseau de la maison détecté : bascule vers Gladys à la maison…</string>
+    <string name="status_switch_plus">Hors de la maison : bascule vers Gladys Plus…</string>
+    <string name="status_offline">Pas de réseau. Gladys se rouvre dès son retour.</string>
+    <string name="status_error">Gladys ne répond pas. Nouvel essai…</string>
+    <string name="retry">Réessayer</string>
+
+    <string name="away_title">Gladys n\'est pas joignable</string>
+    <string name="away_text">Votre Gladys n\'est joignable qu\'à la maison. L\'application l\'ouvre dès votre retour sur le réseau de la maison.</string>
+    <string name="error_title">Gladys ne répond pas</string>
+    <string name="error_text">La page n\'a pas pu être chargée (%1$s). L\'application réessaie au prochain changement de réseau.</string>
+
+    <string name="no_app_for_link">Aucune application ne peut ouvrir ce lien.</string>
+    <string name="url_plus_offer">https://gladysassistant.com/fr/plus/</string>
+</resources>

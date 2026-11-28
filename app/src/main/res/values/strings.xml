@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Gladys</string>
+
+    <!-- First launch -->
+    <string name="setup_welcome">Welcome</string>
+    <string name="setup_local_question">Do you run Gladys Assistant at home, on your own network?</string>
+    <string name="setup_local_hint">The app then uses it whenever it answers, on your home Wi-Fi for example, and Gladys Plus everywhere else.</string>
+    <string name="setup_address_title">Address of your Gladys at home</string>
+    <string name="setup_address_hint">Only used while it answers. You can keep the suggestion if it works in your browser at home.</string>
+    <string name="setup_address_invalid">This address is not valid. Example: http://gladys.lan or http://192.168.1.20</string>
+    <string name="setup_plus_question">Are you subscribed to Gladys Plus?</string>
+    <string name="setup_plus_hint">Gladys Plus gives access to your Gladys from anywhere, end-to-end encrypted.</string>
+    <string name="setup_plus_needed_title">Gladys Plus is needed</string>
+    <string name="setup_plus_needed_text">Without Gladys at home, the app reaches Gladys through Gladys Plus only. Subscribe, then open the app again.</string>
+    <string name="setup_local_only_note">Away from home, the app will not reach your Gladys without Gladys Plus.</string>
+    <string name="setup_answers_final">These answers cannot be changed later: to start over, clear the app storage or reinstall it.</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+    <string name="next">Continue</string>
+    <string name="back">Back</string>
+    <string name="discover_plus">Discover Gladys Plus</string>
+
+    <!-- Status while loading -->
+    <string name="status_looking_home">Looking for Gladys at home…</string>
+    <string name="status_loading_home">Opening Gladys (home)…</string>
+    <string name="status_loading_plus">Opening Gladys Plus…</string>
+    <string name="status_switch_home">Home network found: switching to Gladys at home…</string>
+    <string name="status_switch_plus">Away from home: switching to Gladys Plus…</string>
+    <string name="status_offline">No network. Gladys opens again as soon as it is back.</string>
+    <string name="status_error">Gladys does not answer. Trying again…</string>
+    <string name="retry">Retry</string>
+
+    <!-- Unreachable -->
+    <string name="away_title">Gladys cannot be reached</string>
+    <string name="away_text">Your Gladys is only reachable at home. The app opens it as soon as you are back on your home network.</string>
+    <string name="error_title">Gladys does not answer</string>
+    <string name="error_text">The page could not be loaded (%1$s). The app tries again on the next network change.</string>
+
+    <string name="no_app_for_link">No app can open this link.</string>
+    <string name="url_plus_offer">https://gladysassistant.com/plus/</string>
+</resources>

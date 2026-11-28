@@ -1,0 +1,616 @@
+package co.milcent.gladys
+
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.content.pm.ApplicationInfo
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Rect
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.view.PixelCopy
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowInsets
+import android.view.WindowInsetsController
+import android.view.inputmethod.InputMethodManager
+import android.webkit.CookieManager
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.Button
+import android.widget.EditText
+import android.widget.ImageView
+import android.widget.ProgressBar
+import android.widget.TextView
+import android.widget.Toast
+import android.window.OnBackInvokedDispatcher
+import java.io.FileOutputStream
+import java.io.IOException
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
+
+/**
+ * The whole app: the first launch questions, then Gladys in the system WebView, from
+ * home or through Gladys Plus depending on what answers.
+ */
+class MainActivity : Activity() {
+    private lateinit var store: Store
+    private lateinit var network: NetworkWatcher
+    private lateinit var web: WebView
+    private lateinit var snapshot: ImageView
+    private lateinit var panel: View
+    private lateinit var panelTitle: TextView
+    private lateinit var panelText: TextView
+    private lateinit var panelHint: TextView
+    private lateinit var panelInput: EditText
+    private lateinit var panelPrimary: Button
+    private lateinit var panelSecondary: Button
+    private lateinit var chip: View
+    private lateinit var chipSpinner: ProgressBar
+    private lateinit var chipText: TextView
+
+    private val main = Handler(Looper.getMainLooper())
+    private val io: ExecutorService = Executors.newSingleThreadExecutor()
+
+    private var config: Config? = null
+
+    /** The target the WebView shows or is loading; null before the first load. */
+    private var current: Target? = null
+
+    /** Each resolution gets a number: the answer of an older one is ignored. */
+    private var generation = 0
+    private var loadFailed = false
+    private var failures = 0
+    private var pageShown = false
+    private var setupBack: (() -> Unit)? = null
+    private var fileCallback: ValueCallback<Array<Uri>>? = null
+
+    private val retry = Runnable { resolve() }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+        bindViews()
+        drawBehindSystemBars()
+        store = Store(this)
+        network = NetworkWatcher(this) { onNetworkChanged() }
+        setUpWebView()
+        listenToBack()
+
+        config = store.load()
+        if (config == null) askLocal() else showSnapshot()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        web.onResume()
+        web.resumeTimers()
+        network.start()
+        web.setNetworkAvailable(network.isConnected())
+        // Back on screen: the network may have changed while away (home -> street).
+        if (config != null) resolve()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        if (pageShown) {
+            store.lastPage = Urls.pageOf(web.url)
+            captureSnapshot()
+        }
+        CookieManager.getInstance().flush()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        network.stop()
+        main.removeCallbacks(retry)
+        // The page is told that it is hidden (visibilitychange): Gladys checks its
+        // connection by itself when it is visible again, before sending any command.
+        web.onPause()
+        web.pauseTimers()
+    }
+
+    override fun onDestroy() {
+        io.shutdown()
+        web.destroy()
+        super.onDestroy()
+    }
+
+    // ---------------------------------------------------------------- first launch
+
+    private fun askLocal() {
+        showPanel(
+            title = getString(R.string.setup_welcome),
+            text = getString(R.string.setup_local_question),
+            hint = getString(R.string.setup_local_hint),
+            primary = getString(R.string.yes) to { askAddress() },
+            secondary = getString(R.string.no) to { askPlus(null) },
+        )
+        setupBack = null
+    }
+
+    private fun askAddress() {
+        showPanel(
+            title = getString(R.string.setup_address_title),
+            text = null,
+            hint = getString(R.string.setup_address_hint),
+            primary = getString(R.string.next) to { submitAddress() },
+            secondary = getString(R.string.back) to { askLocal() },
+        )
+        panelInput.visibility = View.VISIBLE
+        if (panelInput.text.isEmpty()) panelInput.setText(Config.DEFAULT_LOCAL)
+        panelInput.setSelection(panelInput.text.length)
+        panelInput.setOnEditorActionListener { _, _, _ ->
+            submitAddress()
+            true
+        }
+        panelInput.requestFocus()
+        setupBack = { askLocal() }
+    }
+
+    private fun submitAddress() {
+        val origin = Urls.normalizeLocal(panelInput.text.toString())
+        if (origin == null) {
+            panelInput.error = getString(R.string.setup_address_invalid)
+            return
+        }
+        hideKeyboard()
+        askPlus(origin)
+    }
+
+    private fun askPlus(localOrigin: String?) {
+        showPanel(
+            title = getString(R.string.setup_plus_question),
+            text = getString(R.string.setup_plus_hint),
+            hint = getString(R.string.setup_answers_final),
+            primary = getString(R.string.yes) to { finishSetup(Config(localOrigin, hasPlus = true)) },
+            secondary =
+                getString(R.string.no) to {
+                    if (localOrigin != null) finishSetup(Config(localOrigin, hasPlus = false)) else showPlusNeeded()
+                },
+        )
+        setupBack = { if (localOrigin != null) askAddress() else askLocal() }
+    }
+
+    private fun showPlusNeeded() {
+        // Nothing is saved: once subscribed, the user opens the app again and says yes.
+        showPanel(
+            title = getString(R.string.setup_plus_needed_title),
+            text = getString(R.string.setup_plus_needed_text),
+            hint = null,
+            primary = getString(R.string.discover_plus) to { openPlusOffer() },
+            secondary = getString(R.string.back) to { askLocal() },
+        )
+        setupBack = { askLocal() }
+    }
+
+    private fun finishSetup(answers: Config) {
+        store.save(answers)
+        config = answers
+        setupBack = null
+        hidePanel()
+        if (!answers.hasPlus) Toast.makeText(this, R.string.setup_local_only_note, Toast.LENGTH_LONG).show()
+        resolve()
+    }
+
+    // ---------------------------------------------------------------- where to open Gladys
+
+    private fun onNetworkChanged() {
+        web.setNetworkAvailable(network.isConnected())
+        if (config != null) resolve()
+    }
+
+    /** Finds where Gladys answers now, then shows it there. */
+    private fun resolve() {
+        val answers = config ?: return
+        val run = ++generation
+        main.removeCallbacks(retry)
+        if (!network.isConnected()) {
+            showChip(getString(R.string.status_offline), spinner = false)
+            return
+        }
+        val localOrigin = answers.localOrigin
+        if (localOrigin == null || !network.mayReachHome()) {
+            open(answers.decide(localAnswers = false))
+            return
+        }
+        if (current == null) showChip(getString(R.string.status_looking_home), spinner = true)
+        val onNetwork = network.activeNetwork()
+        var done = false
+        val conclude = { localAnswers: Boolean ->
+            if (run == generation && !done) {
+                done = true
+                open(answers.decide(localAnswers))
+            }
+        }
+        // Never wait longer than the deadline, whatever the DNS of the network does.
+        main.postDelayed({ conclude(false) }, Timing.PROBE_DEADLINE_MS)
+        Thread {
+            val answered = Probe.gladysAnswers(localOrigin, onNetwork)
+            main.post { conclude(answered) }
+        }.start()
+    }
+
+    private fun open(target: Target) {
+        val answers = config ?: return
+        if (target == Target.UNREACHABLE) {
+            current = target
+            showAway()
+            return
+        }
+        if (panel.visibility == View.VISIBLE) hidePanel()
+        if (target == current && !loadFailed) {
+            if (pageShown) hideChip()
+            return
+        }
+        val switching = current != null && current != Target.UNREACHABLE && current != target && pageShown
+        val status =
+            when {
+                switching && target == Target.LOCAL -> R.string.status_switch_home
+                switching -> R.string.status_switch_plus
+                target == Target.LOCAL -> R.string.status_loading_home
+                else -> R.string.status_loading_plus
+            }
+        showChip(getString(status), spinner = true)
+        val page = if (web.url != null) Urls.pageOf(web.url) else store.lastPage
+        if (current != target) failures = 0
+        current = target
+        loadFailed = false
+        web.loadUrl(answers.originOf(target) + page)
+    }
+
+    private fun onLoadFailed(reason: String) {
+        loadFailed = true
+        failures += 1
+        if (!network.isConnected()) {
+            showChip(getString(R.string.status_offline), spinner = false)
+            return
+        }
+        if (pageShown || snapshot.visibility == View.VISIBLE) {
+            // The last page stays on screen, the chip says what is going on.
+            web.visibility = View.INVISIBLE
+            showSnapshotIfAny()
+            showChip(getString(R.string.status_error), spinner = true)
+        } else {
+            hideChip()
+            showPanel(
+                title = getString(R.string.error_title),
+                text = getString(R.string.error_text, reason),
+                hint = null,
+                primary = getString(R.string.retry) to { resolve() },
+                secondary = null,
+            )
+        }
+        pageShown = false
+        main.postDelayed(retry, Timing.retryDelay(failures))
+    }
+
+    private fun showAway() {
+        hideChip()
+        showPanel(
+            title = getString(R.string.away_title),
+            text = getString(R.string.away_text),
+            hint = null,
+            primary = getString(R.string.retry) to { resolve() },
+            secondary = getString(R.string.discover_plus) to { openPlusOffer() },
+        )
+    }
+
+    // ---------------------------------------------------------------- WebView
+
+    // Gladys is a JavaScript application; only its two origins are ever loaded here,
+    // every other link opens in the browser.
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun setUpWebView() {
+        web.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true // the sessions of Gladys and Gladys Plus
+            allowFileAccess = false
+            allowContentAccess = false
+            mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+            cacheMode = WebSettings.LOAD_DEFAULT // the HTTP cache keeps the interface on the phone
+        }
+        WebView.setWebContentsDebuggingEnabled(applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0)
+        web.webViewClient = Client()
+        web.webChromeClient = Chrome()
+        web.setDownloadListener { url, _, _, _, _ -> openExternally(Uri.parse(url)) }
+    }
+
+    private inner class Client : WebViewClient() {
+        override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+            val origin = Urls.originOf(request.url.toString())
+            val allowed = current?.let { config?.originOf(it) }
+            if (origin != null && origin == allowed) return false
+            openExternally(request.url)
+            return true
+        }
+
+        override fun onPageFinished(view: WebView, url: String) {
+            if (loadFailed) return
+            failures = 0
+            web.visibility = View.VISIBLE
+            // Show the page once it is drawn, not before: the last page stays until then.
+            web.postVisualStateCallback(
+                0,
+                object : WebView.VisualStateCallback() {
+                    override fun onComplete(requestId: Long) {
+                        if (!loadFailed) revealPage()
+                    }
+                },
+            )
+        }
+
+        override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
+            if (request.isForMainFrame) onLoadFailed(error.description.toString())
+        }
+
+        override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, response: WebResourceResponse) {
+            if (request.isForMainFrame && response.statusCode >= SERVER_ERROR) onLoadFailed("HTTP ${response.statusCode}")
+        }
+
+        override fun onRenderProcessGone(view: WebView, detail: android.webkit.RenderProcessGoneDetail): Boolean {
+            // The system killed the page renderer: start again with a fresh WebView.
+            (view.parent as? ViewGroup)?.removeView(view)
+            view.destroy()
+            recreate()
+            return true
+        }
+    }
+
+    private inner class Chrome : WebChromeClient() {
+        override fun onShowFileChooser(
+            view: WebView,
+            callback: ValueCallback<Array<Uri>>,
+            params: FileChooserParams,
+        ): Boolean {
+            fileCallback?.onReceiveValue(null)
+            fileCallback = callback
+            return try {
+                startActivityForResult(params.createIntent(), REQUEST_FILE)
+                true
+            } catch (_: ActivityNotFoundException) {
+                fileCallback = null
+                false
+            }
+        }
+    }
+
+    @Deprecated("Platform Activity callback, the only one without AndroidX")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == REQUEST_FILE) {
+            fileCallback?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data))
+            fileCallback = null
+        }
+    }
+
+    private fun revealPage() {
+        pageShown = true
+        hideChip()
+        if (snapshot.visibility == View.VISIBLE) {
+            snapshot
+                .animate()
+                .alpha(0f)
+                .setDuration(FADE_MS)
+                .withEndAction {
+                    snapshot.visibility = View.GONE
+                    snapshot.setImageDrawable(null)
+                    snapshot.alpha = 1f
+                }
+        }
+    }
+
+    // ---------------------------------------------------------------- last page snapshot
+
+    private fun showSnapshot() {
+        val file = store.snapshotFile
+        io.execute {
+            val bitmap = if (file.exists()) BitmapFactory.decodeFile(file.path) else null
+            if (bitmap != null) {
+                main.post {
+                    if (!pageShown) {
+                        snapshot.setImageBitmap(bitmap)
+                        snapshot.visibility = View.VISIBLE
+                    }
+                }
+            }
+        }
+    }
+
+    private fun showSnapshotIfAny() {
+        if (snapshot.visibility != View.VISIBLE) showSnapshot()
+    }
+
+    /** Copies what the WebView shows, at half size, with the GPU: no redraw of the page. */
+    private fun captureSnapshot() {
+        val width = web.width / 2
+        val height = web.height / 2
+        if (width <= 0 || height <= 0) return
+        val location = IntArray(2)
+        web.getLocationInWindow(location)
+        val area = Rect(location[0], location[1], location[0] + web.width, location[1] + web.height)
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val file = store.snapshotFile
+        try {
+            PixelCopy.request(window, area, bitmap, { result ->
+                if (result != PixelCopy.SUCCESS) return@request
+                io.execute {
+                    try {
+                        FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it) }
+                    } catch (_: IOException) {
+                        file.delete()
+                    }
+                }
+            }, main)
+        } catch (_: IllegalArgumentException) {
+            // the window has no surface any more: keep the previous snapshot
+        }
+    }
+
+    // ---------------------------------------------------------------- views
+
+    private fun bindViews() {
+        web = findViewById(R.id.web)
+        snapshot = findViewById(R.id.snapshot)
+        panel = findViewById(R.id.panel)
+        panelTitle = findViewById(R.id.panel_title)
+        panelText = findViewById(R.id.panel_text)
+        panelHint = findViewById(R.id.panel_hint)
+        panelInput = findViewById(R.id.panel_input)
+        panelPrimary = findViewById(R.id.panel_primary)
+        panelSecondary = findViewById(R.id.panel_secondary)
+        chip = findViewById(R.id.chip)
+        chipSpinner = findViewById(R.id.chip_spinner)
+        chipText = findViewById(R.id.chip_text)
+    }
+
+    private fun showPanel(
+        title: String,
+        text: String?,
+        hint: String?,
+        primary: Pair<String, () -> Unit>,
+        secondary: Pair<String, () -> Unit>?,
+    ) {
+        panelTitle.text = title
+        panelText.setTextOrHide(text)
+        panelHint.setTextOrHide(hint)
+        panelInput.visibility = View.GONE
+        panelInput.error = null
+        panelPrimary.text = primary.first
+        panelPrimary.setOnClickListener { primary.second() }
+        if (secondary == null) {
+            panelSecondary.visibility = View.GONE
+        } else {
+            panelSecondary.visibility = View.VISIBLE
+            panelSecondary.text = secondary.first
+            panelSecondary.setOnClickListener { secondary.second() }
+        }
+        panel.visibility = View.VISIBLE
+    }
+
+    private fun hidePanel() {
+        panel.visibility = View.GONE
+        hideKeyboard()
+    }
+
+    private fun TextView.setTextOrHide(value: String?) {
+        text = value
+        visibility = if (value.isNullOrEmpty()) View.GONE else View.VISIBLE
+    }
+
+    private fun showChip(text: String, spinner: Boolean) {
+        chipText.text = text
+        chipSpinner.visibility = if (spinner) View.VISIBLE else View.GONE
+        chip.visibility = View.VISIBLE
+    }
+
+    private fun hideChip() {
+        chip.visibility = View.GONE
+    }
+
+    private fun hideKeyboard() {
+        getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(panel.windowToken, 0)
+    }
+
+    /** Edge to edge on every version, the content kept out of the system bars and keyboard. */
+    private fun drawBehindSystemBars() {
+        val root = findViewById<View>(R.id.root)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            drawBehindSystemBarsR()
+            // Dark icons on the light theme: the theme attribute alone is not always applied.
+            val light = resources.getBoolean(R.bool.light_bars)
+            val mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+            window.insetsController?.setSystemBarsAppearance(if (light) mask else 0, mask)
+            root.setOnApplyWindowInsetsListener { view, insets ->
+                val bars =
+                    insets.getInsets(
+                        WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or WindowInsets.Type.ime(),
+                    )
+                view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+                WindowInsets.CONSUMED
+            }
+        } else {
+            drawBehindSystemBarsQ(root)
+        }
+    }
+
+    // Android 11 to 14: Android 15 draws edge to edge by itself and deprecates this call.
+    @Suppress("DEPRECATION")
+    private fun drawBehindSystemBarsR() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            window.setDecorFitsSystemWindows(false)
+        }
+    }
+
+    // Android 10 only: the API that replaced these flags arrived with Android 11.
+    @Suppress("DEPRECATION")
+    private fun drawBehindSystemBarsQ(root: View) {
+        root.systemUiVisibility =
+            View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+            View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+        root.setOnApplyWindowInsetsListener { view, insets ->
+            view.setPadding(
+                insets.systemWindowInsetLeft,
+                insets.systemWindowInsetTop,
+                insets.systemWindowInsetRight,
+                insets.systemWindowInsetBottom,
+            )
+            insets.consumeSystemWindowInsets()
+        }
+    }
+
+    // ---------------------------------------------------------------- back and links
+
+    private fun listenToBack() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT) { goBack() }
+        }
+    }
+
+    // Only called up to Android 12: from Android 13 the OnBackInvokedCallback above takes
+    // every back, gestures included (predictive back), without AndroidX.
+    @SuppressLint("GestureBackNavigation")
+    @Deprecated("Android 12 and older; Android 13+ uses the OnBackInvokedCallback")
+    override fun onBackPressed() {
+        goBack()
+    }
+
+    private fun goBack() {
+        val back = setupBack
+        when {
+            back != null && panel.visibility == View.VISIBLE -> back()
+            panel.visibility != View.VISIBLE && web.canGoBack() -> web.goBack()
+            // Keep the activity and its WebView alive: the next opening is immediate.
+            else -> moveTaskToBack(true)
+        }
+    }
+
+    private fun openPlusOffer() = openExternally(Uri.parse(getString(R.string.url_plus_offer)))
+
+    private fun openExternally(uri: Uri) {
+        if (uri.scheme?.lowercase() !in EXTERNAL_SCHEMES) return
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE))
+        } catch (_: ActivityNotFoundException) {
+            Toast.makeText(this, R.string.no_app_for_link, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private companion object {
+        const val REQUEST_FILE = 1
+        const val SERVER_ERROR = 500
+        const val FADE_MS = 150L
+        const val JPEG_QUALITY = 80
+        val EXTERNAL_SCHEMES = setOf("http", "https", "mailto", "tel")
+    }
+}

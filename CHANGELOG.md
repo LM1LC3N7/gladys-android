@@ -1,0 +1,18 @@
+# Changelog
+
+All notable changes are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
+[semantic versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+
+- First launch: Gladys at home (address, `http://gladys.lan` suggested) and
+  Gladys Plus subscription, asked once; the Gladys Plus page when neither.
+- Gladys at home when it answers `GET /api/v1/ping` on Wi-Fi, Ethernet or a VPN
+  (1.5 s at most), Gladys Plus otherwise; automatic switch when the network
+  changes while the app is on screen.
+- The last page seen shown at once on launch, the page reopened at the same
+  path, a status message during every wait, retries with a growing delay.
+- System WebView only, no Google Play Services, no library; English and French.

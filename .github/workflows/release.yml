@@ -1,0 +1,126 @@
+# -----------------------------------------------------------------------------
+# Cut a release from the GitHub UI: Actions -> Release -> Run workflow, pick
+# patch / minor / major.
+#
+#   1. computes the next semver from version.properties;
+#   2. moves the `## [Unreleased]` section of CHANGELOG.md under the version;
+#   3. builds, tests, lints and signs the APK;
+#   4. commits the bump, pushes the `vX.Y.Z` tag;
+#   5. publishes the GitHub Release with the APK and its SHA-256: Obtainium
+#      picks it up from there.
+#
+# Signing needs four repository secrets (see docs/release.md):
+#   SIGNING_KEYSTORE_BASE64, SIGNING_STORE_PASSWORD, SIGNING_KEY_ALIAS,
+#   SIGNING_KEY_PASSWORD. Keep the keystore safe: an update signed with another
+#   key cannot be installed over the app.
+# -----------------------------------------------------------------------------
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      release-type:
+        description: 'Version bump for this release'
+        required: true
+        type: choice
+        default: patch
+        options:
+          - patch
+          - minor
+          - major
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # commit the bump, push the tag, publish the release
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Check the signing secrets
+        env:
+          KEYSTORE: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          for name in KEYSTORE STORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing signing secret ($name), see docs/release.md"
+              exit 1
+            fi
+          done
+
+      - name: Bump the version and the changelog
+        id: bump
+        env:
+          RELEASE_TYPE: ${{ inputs.release-type }}
+        run: |
+          set -euo pipefail
+          current="$(sed -n 's/^versionName=//p' version.properties)"
+          IFS=. read -r major minor patch <<< "$current"
+          case "$RELEASE_TYPE" in
+            major) major=$((major + 1)); minor=0; patch=0 ;;
+            minor) minor=$((minor + 1)); patch=0 ;;
+            patch) patch=$((patch + 1)) ;;
+          esac
+          # versionCode = major*10000 + minor*100 + patch must keep growing
+          if [ "$minor" -gt 99 ] || [ "$patch" -gt 99 ]; then
+            echo "::error::minor and patch must stay under 100"; exit 1
+          fi
+          version="$major.$minor.$patch"
+          sed -i "s/^versionName=.*/versionName=$version/" version.properties
+          today="$(date -u +%Y-%m-%d)"
+          sed -i "s/^## \[Unreleased\]$/## [Unreleased]\n\n## [$version] - $today/" CHANGELOG.md
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Test, lint and build the signed APK
+        env:
+          KEYSTORE: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          export SIGNING_STORE_FILE="$RUNNER_TEMP/release.jks"
+          echo "$KEYSTORE" | base64 -d > "$SIGNING_STORE_FILE"
+          ./gradlew --no-daemon testDebugUnitTest lintRelease assembleRelease
+          rm -f "$SIGNING_STORE_FILE"
+          apk="gladys-${{ steps.bump.outputs.version }}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$apk"
+          "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs "$apk" | head -3
+          sha256sum "$apk" > "$apk.sha256"
+
+      - name: Commit, tag and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.bump.outputs.version }}
+        run: |
+          set -euo pipefail
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add version.properties CHANGELOG.md
+          git commit -m "chore(release): ${VERSION}"
+          git tag -a "v${VERSION}" -m "Release ${VERSION}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+          git push origin "v${VERSION}"
+          notes="$(mktemp)"
+          awk -v v="$VERSION" '
+            $0 ~ "^## \\[" v "\\]" { on = 1; next }
+            on && /^## \[/ { exit }
+            on { print }
+          ' CHANGELOG.md > "$notes"
+          gh release create "v${VERSION}" --verify-tag --title "v${VERSION}" --notes-file "$notes" \
+            "gladys-${VERSION}.apk" "gladys-${VERSION}.apk.sha256"

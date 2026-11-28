@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The blue of the Gladys interface (theme_color of its web manifest). -->
+    <color name="gladys_blue">#0052D4</color>
+    <color name="accent">#0052D4</color>
+    <color name="chip_background">#F2202124</color>
+    <color name="chip_text">#FFFFFFFF</color>
+</resources>

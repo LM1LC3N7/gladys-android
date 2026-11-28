@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config xmlns:tools="http://schemas.android.com/tools">
+    <!-- The local address is typed by the user (http://gladys.lan, an IP, ...),
+         so plain HTTP cannot be limited to a known list of hosts here. The app
+         itself only ever loads that one local origin and Gladys Plus, and the
+         WebView never shows mixed content. A local HTTPS server may use the
+         user's own certificate authority. -->
+    <base-config
+        cleartextTrafficPermitted="true"
+        tools:ignore="InsecureBaseConfiguration">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates
+                src="user"
+                tools:ignore="AcceptsUserCertificates" />
+        </trust-anchors>
+    </base-config>
+    <!-- Gladys Plus: HTTPS only, and only the certificates shipped with Android. -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="false">plus.gladysassistant.com</domain>
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </domain-config>
+</network-security-config>

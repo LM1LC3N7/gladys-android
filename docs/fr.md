@@ -1,0 +1,89 @@
+# Gladys pour Android
+
+*[English version](../README.md)*
+
+Une toute petite application Android (environ 60 Ko) qui ouvre
+[Gladys Assistant](https://gladysassistant.com) : **depuis la maison** quand votre
+Gladys répond sur votre réseau (`http://gladys.lan` par exemple), et par
+**[Gladys Plus](https://gladysassistant.com/fr/plus/)** partout ailleurs. Non
+officielle.
+
+- **Sans Google Play Services**, sans bibliothèque : uniquement Android et sa
+  WebView système. Pensée pour [GrapheneOS](https://grapheneos.org) (WebView
+  Vanadium), fonctionne sur tout Android 10 ou plus récent.
+- **Aucune consommation une fois fermée** : pas de service en arrière-plan, pas
+  de tâche planifiée, pas d'interrogation périodique. Le réseau n'est observé que
+  lorsque l'application est à l'écran.
+- **Deux permissions** : Internet et état du réseau. Pas de localisation (le nom
+  du Wi-Fi n'est jamais lu), pas de notification, rien n'est envoyé à qui que ce
+  soit d'autre que votre Gladys.
+
+## Fonctionnement
+
+**Premier lancement**, deux questions posées une seule fois :
+
+1. Avez-vous Gladys à la maison ? Si oui, son adresse (proposée :
+   `http://gladys.lan`).
+2. Êtes-vous abonné à Gladys Plus ? Sans Gladys à la maison ni Gladys Plus,
+   l'application ouvre la page de Gladys Plus et repose la question au lancement
+   suivant.
+
+Les réponses ne changent plus. Pour recommencer : Paramètres Android,
+Applications, Gladys, Stockage, *Effacer le stockage* (ou réinstaller
+l'application).
+
+**À chaque lancement :**
+
+- la dernière page vue s'affiche immédiatement (une image, les appuis sont
+  bloqués) pendant que Gladys se charge dessous ; elle s'efface dès que la vraie
+  page est dessinée ;
+- en Wi-Fi, Ethernet ou VPN, l'application interroge votre Gladys à la maison
+  (`GET /api/v1/ping`, 1,5 s au plus, sans suivre les redirections pour ne pas
+  prendre un portail captif pour Gladys). Elle répond : Gladys depuis la maison.
+  Elle ne répond pas : Gladys Plus. En données mobiles seules : Gladys Plus
+  directement ;
+- la page où vous étiez (`/dashboard/2`...) est rouverte, à la maison comme par
+  Gladys Plus ;
+- un petit message en bas dit toujours ce qui se passe (recherche de Gladys à la
+  maison, ouverture, bascule, pas de réseau, nouvel essai).
+
+**Pendant que l'application est à l'écran**, un changement de réseau (vous
+quittez la maison, vous rentrez) bascule tout seul entre Gladys à la maison et
+Gladys Plus.
+
+**De retour dans l'application après un moment**, la page est prévenue qu'elle a
+été cachée puis qu'elle est de nouveau visible : l'interface de Gladys vérifie
+alors sa connexion à Gladys (ou à Gladys Plus) et la rétablit avant d'envoyer la
+moindre commande. Allumer une lampe juste après être revenu fonctionne donc.
+
+Vous vous connectez une fois à la maison et une fois sur Gladys Plus : ce sont
+deux sites distincts, avec chacun sa session, toutes deux conservées.
+
+**Bouton retour** : revient en arrière dans Gladys ; sur la première page,
+l'application passe en arrière-plan sans se fermer, la réouverture est alors
+immédiate.
+
+## Limites
+
+- L'adresse à la maison doit être la racine de Gladys (`http://hôte[:port]`), en
+  HTTP, ou en HTTPS avec un certificat de confiance pour le téléphone (une
+  autorité installée par vous sur le téléphone est acceptée pour elle, jamais
+  pour Gladys Plus).
+- Si le Wi-Fi de la maison n'a pas d'accès Internet, Android peut garder les
+  données mobiles comme réseau : l'application utilise alors Gladys Plus.
+- Les liens vers d'autres sites, les téléchargements et les intégrations de
+  Gladys qui se connectent ailleurs (OAuth) s'ouvrent dans votre navigateur.
+
+## Installation
+
+Avec [Obtainium](https://github.com/ImranR98/Obtainium) : ajoutez l'application
+depuis `https://github.com/LM1LC3N7/gladys-android`. Il installe l'APK de la
+dernière [version](https://github.com/LM1LC3N7/gladys-android/releases) et
+signale les mises à jour. Chaque version publie aussi l'empreinte SHA-256 de son
+APK.
+
+## Licence
+
+[Apache-2.0](../LICENSE). Gladys Assistant et Gladys Plus appartiennent au projet
+Gladys Assistant ; cette application n'y est pas affiliée et n'utilise pas son
+logo.
