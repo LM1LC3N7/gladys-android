@@ -34,5 +34,6 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
+      # Retried only on HTTP 429 from Maven Central (see the script).
       - name: Test, lint and build
-        run: ./gradlew --no-daemon testDebugUnitTest lintDebug lintRelease assembleRelease
+        run: scripts/ci/gradle-retry.sh testDebugUnitTest lintDebug lintRelease assembleRelease

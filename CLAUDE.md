@@ -21,6 +21,9 @@ the latest GrapheneOS (Vanadium WebView); minSdk 29, targetSdk 37.
 
 The CI (`.github/workflows/ci.yml`) runs tests, both lints and the release
 build: run them before pushing. Kotlin warnings are errors too.
+In the workflows Gradle goes through `scripts/ci/gradle-retry.sh`, which runs it
+again only when Maven Central answers HTTP 429 (shared runner IPs get rate
+limited); any other failure fails at once.
 
 ## Architecture
 
