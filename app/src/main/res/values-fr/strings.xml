@@ -5,7 +5,7 @@
     <string name="setup_local_hint">L\'application l\'utilise alors dès qu\'il répond, par exemple sur le Wi-Fi de la maison, et Gladys Plus partout ailleurs.</string>
     <string name="setup_address_title">Adresse de votre Gladys à la maison</string>
     <string name="setup_address_hint">Utilisée uniquement quand elle répond. Gardez la suggestion si elle fonctionne dans votre navigateur à la maison.</string>
-    <string name="setup_address_invalid">Cette adresse n\'est pas valide. Exemple : http://gladys.lan ou http://192.168.1.20</string>
+    <string name="setup_address_invalid">Cette adresse n\'est pas valide. Exemple : http://gladys.local ou http://192.168.1.20</string>
     <string name="setup_plus_question">Êtes-vous abonné à Gladys Plus ?</string>
     <string name="setup_plus_hint">Gladys Plus donne accès à votre Gladys de partout, avec un chiffrement de bout en bout.</string>
     <string name="setup_plus_needed_title">Gladys Plus est nécessaire</string>
@@ -33,6 +33,11 @@
     <string name="away_text">Votre Gladys n\'est joignable qu\'à la maison. L\'application l\'ouvre dès votre retour sur le réseau de la maison.</string>
     <string name="error_title">Gladys ne répond pas</string>
     <string name="error_text">La page n\'a pas pu être chargée (%1$s). L\'application réessaie au prochain changement de réseau.</string>
+
+    <string name="account_plus_title">Gladys Plus</string>
+    <string name="account_plus_text">Connectez-vous avec l\'e-mail et le mot de passe de votre compte Gladys Plus.</string>
+    <string name="account_local_title">Votre Gladys à la maison (%1$s)</string>
+    <string name="account_local_text">Connectez-vous avec le compte créé sur votre propre Gladys, pas celui de Gladys Plus.</string>
 
     <string name="no_app_for_link">Aucune application ne peut ouvrir ce lien.</string>
     <string name="url_plus_offer">https://gladysassistant.com/fr/plus/</string>

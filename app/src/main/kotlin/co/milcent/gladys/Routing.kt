@@ -34,7 +34,8 @@ data class Config(val localOrigin: String?, val hasPlus: Boolean) {
 
     companion object {
         const val PLUS_ORIGIN = "https://plus.gladysassistant.com"
-        const val DEFAULT_LOCAL = "http://gladys.lan"
+        // The name GladysOS (the Raspberry Pi image of Gladys) announces on the network (mDNS).
+        const val DEFAULT_LOCAL = "http://gladys.local"
     }
 }
 
@@ -68,6 +69,36 @@ object Urls {
         val path = url?.let { parse(it) }?.rawPath
         return if (path == null || !path.startsWith("/") || path.startsWith("//")) "/" else path
     }
+
+    /**
+     * Whether [url] is a page of Gladys where the user logs in or creates an account, on
+     * the Gladys at home as on Gladys Plus (routes of the Gladys front, front/src/components/app.jsx).
+     */
+    fun isAuthPage(url: String?): Boolean {
+        val path = pageOf(url).trimEnd('/')
+        return AUTH_PAGES.any { path == it || path.startsWith("$it/") }
+    }
+
+    /**
+     * Whether going back to [url] would leave the user on a page that only leads elsewhere:
+     * the root (which sends to the dashboard or the login page) or an authentication page.
+     * Back from the login page to "/" showed an empty dashboard without a session.
+     */
+    fun isEntryPage(url: String?): Boolean = pageOf(url) == "/" || isAuthPage(url)
+
+    private val AUTH_PAGES =
+        listOf(
+            "/login",
+            "/signup",
+            "/signup-gateway",
+            "/forgot-password",
+            "/reset-password",
+            "/confirm-email",
+            "/link-gateway-user",
+            "/locked",
+            "/reset-two-factor",
+            "/gateway-configure-two-factor",
+        )
 
     private fun parse(url: String): URI? =
         try {

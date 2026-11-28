@@ -8,7 +8,7 @@
     <string name="setup_local_hint">The app then uses it whenever it answers, on your home Wi-Fi for example, and Gladys Plus everywhere else.</string>
     <string name="setup_address_title">Address of your Gladys at home</string>
     <string name="setup_address_hint">Only used while it answers. You can keep the suggestion if it works in your browser at home.</string>
-    <string name="setup_address_invalid">This address is not valid. Example: http://gladys.lan or http://192.168.1.20</string>
+    <string name="setup_address_invalid">This address is not valid. Example: http://gladys.local or http://192.168.1.20</string>
     <string name="setup_plus_question">Are you subscribed to Gladys Plus?</string>
     <string name="setup_plus_hint">Gladys Plus gives access to your Gladys from anywhere, end-to-end encrypted.</string>
     <string name="setup_plus_needed_title">Gladys Plus is needed</string>
@@ -38,6 +38,12 @@
     <string name="away_text">Your Gladys is only reachable at home. The app opens it as soon as you are back on your home network.</string>
     <string name="error_title">Gladys does not answer</string>
     <string name="error_text">The page could not be loaded (%1$s). The app tries again on the next network change.</string>
+
+    <!-- Banner on the login pages -->
+    <string name="account_plus_title">Gladys Plus</string>
+    <string name="account_plus_text">Log in with the email and password of your Gladys Plus account.</string>
+    <string name="account_local_title">Your Gladys at home (%1$s)</string>
+    <string name="account_local_text">Log in with the account created on your own Gladys, not the Gladys Plus one.</string>
 
     <string name="no_app_for_link">No app can open this link.</string>
     <string name="url_plus_offer">https://gladysassistant.com/plus/</string>

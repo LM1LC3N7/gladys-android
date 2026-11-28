@@ -58,6 +58,12 @@ android {
         }
     }
 
+    // Per-app language (Android 13+, system settings): the list comes from the res/values-*
+    // folders, so a new translation shows up there by itself.
+    androidResources {
+        generateLocaleConfig = true
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

@@ -60,6 +60,9 @@ class MainActivity : Activity() {
     private lateinit var panelStep: TextView
     private lateinit var panelInputLabel: TextView
     private lateinit var placeholder: View
+    private lateinit var accountBanner: View
+    private lateinit var accountTitle: TextView
+    private lateinit var accountText: TextView
     private lateinit var chip: View
     private lateinit var chipSpinner: ProgressBar
     private lateinit var chipText: TextView
@@ -109,7 +112,8 @@ class MainActivity : Activity() {
     override fun onPause() {
         super.onPause()
         if (pageShown) {
-            store.lastPage = Urls.pageOf(web.url)
+            // Reopening on the login page after logging in would be wrong: "/" chooses.
+            store.lastPage = if (Urls.isEntryPage(web.url)) "/" else Urls.pageOf(web.url)
             captureSnapshot()
         }
         CookieManager.getInstance().flush()
@@ -345,6 +349,11 @@ class MainActivity : Activity() {
             return true
         }
 
+        // Called for every navigation, the in-page ones of the Gladys front included.
+        override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
+            showAccountBanner(url)
+        }
+
         override fun onPageFinished(view: WebView, url: String) {
             if (loadFailed) return
             failures = 0
@@ -401,6 +410,24 @@ class MainActivity : Activity() {
             fileCallback?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data))
             fileCallback = null
         }
+    }
+
+    /** On a login page, says which Gladys it is: the accounts of home and Gladys Plus differ. */
+    private fun showAccountBanner(url: String?) {
+        val target = current
+        if (!Urls.isAuthPage(url) || (target != Target.LOCAL && target != Target.PLUS)) {
+            accountBanner.visibility = View.GONE
+            return
+        }
+        if (target == Target.PLUS) {
+            accountTitle.text = getString(R.string.account_plus_title)
+            accountText.text = getString(R.string.account_plus_text)
+        } else {
+            val host = config?.localOrigin?.substringAfter("://") ?: ""
+            accountTitle.text = getString(R.string.account_local_title, host)
+            accountText.text = getString(R.string.account_local_text)
+        }
+        accountBanner.visibility = View.VISIBLE
     }
 
     private fun revealPage() {
@@ -483,6 +510,9 @@ class MainActivity : Activity() {
         panelStep = findViewById(R.id.panel_step)
         panelInputLabel = findViewById(R.id.panel_input_label)
         placeholder = findViewById(R.id.placeholder)
+        accountBanner = findViewById(R.id.account_banner)
+        accountTitle = findViewById(R.id.account_title)
+        accountText = findViewById(R.id.account_text)
         chip = findViewById(R.id.chip)
         chipSpinner = findViewById(R.id.chip_spinner)
         chipText = findViewById(R.id.chip_text)
@@ -616,10 +646,22 @@ class MainActivity : Activity() {
         val back = setupBack
         when {
             back != null && panel.visibility == View.VISIBLE -> back()
-            panel.visibility != View.VISIBLE && web.canGoBack() -> web.goBack()
+            panel.visibility != View.VISIBLE && canGoBackInGladys() -> web.goBack()
             // Keep the activity and its WebView alive: the next opening is immediate.
             else -> moveTaskToBack(true)
         }
+    }
+
+    /**
+     * Back stays in Gladys only towards a real page of it: never from or to a login page,
+     * nor to "/", which only redirects (back from the login page to "/" showed an empty
+     * dashboard without a session).
+     */
+    private fun canGoBackInGladys(): Boolean {
+        if (!web.canGoBack() || Urls.isEntryPage(web.url)) return false
+        val history = web.copyBackForwardList()
+        val previous = history.getItemAtIndex(history.currentIndex - 1) ?: return false
+        return !Urls.isEntryPage(previous.url)
     }
 
     private fun openPlusOffer() = openExternally(Uri.parse(getString(R.string.url_plus_offer)))

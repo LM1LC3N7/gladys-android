@@ -24,7 +24,8 @@ answers on your network (`http://gladys.lan` for example), and through
 **First launch**, two questions, asked once:
 
 1. Do you run Gladys at home? If yes, its address (suggested:
-   `http://gladys.lan`).
+   `http://gladys.local`, the name GladysOS announces on the network; any other
+   name or IP works, `http://gladys.lan` for example).
 2. Are you subscribed to Gladys Plus? Without Gladys at home nor Gladys Plus,
    the app opens the Gladys Plus page and asks again on the next launch.
 
@@ -53,16 +54,25 @@ Gladys Plus), and reconnects it before sending any command, so that turning on
 a light right after coming back works.
 
 You log in once at home and once on Gladys Plus: they are two separate sites
-with their own sessions, both kept by the app.
+with their own sessions and accounts, both kept by the app. On a login page, a
+banner says which one it is (your Gladys at home, with its address, or Gladys
+Plus) and so which account to use.
 
-**Back button**: goes back in Gladys; on the first page, the app goes to the
-background without closing, so the next opening is immediate.
+**Language**: English or French, following the phone. On Android 13+, Settings,
+Apps, Gladys, Language sets it for this app only. The language of the Gladys
+interface itself is the one of your Gladys account.
+
+**Back button**: goes back in Gladys, never to a login page nor to the root
+page (which only redirects); otherwise the app goes to the background without
+closing, so the next opening is immediate.
 
 ## Limits
 
 - The address at home must be the root of Gladys (`http://host[:port]`), in
   HTTP or in HTTPS with a certificate the phone trusts (a CA you installed on
   the phone is accepted for it, never for Gladys Plus).
+- `gladys.local` is found through mDNS: if your phone or network does not
+  resolve it, type the IP address of your Gladys instead.
 - If your home Wi-Fi has no Internet access, Android may keep mobile data as
   its network and the app then uses Gladys Plus.
 - Links to other sites, downloads and Gladys integrations that log in elsewhere

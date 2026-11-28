@@ -8,7 +8,7 @@ All notable changes are documented here. The format follows
 
 ### Added
 
-- First launch: Gladys at home (address, `http://gladys.lan` suggested) and
+- First launch: Gladys at home (address, `http://gladys.local` of GladysOS suggested) and
   Gladys Plus subscription, asked once; the Gladys Plus page when neither.
 - Gladys at home when it answers `GET /api/v1/ping` on Wi-Fi, Ethernet or a VPN
   (1.5 s at most), Gladys Plus otherwise; automatic switch when the network
@@ -18,5 +18,11 @@ All notable changes are documented here. The format follows
 - Material 3 look without a library: dynamic colors of the system on Android
   12+, light and dark themes, system splash screen, full width rounded buttons,
   outlined text field, status shown like a snackbar.
+- On login pages, a banner says which Gladys it is (home, with its address, or
+  Gladys Plus) and so which account to use.
+- Per-app language in the Android 13+ settings (English, French; new
+  translations are listed by themselves).
+- Back never returns to a login page nor to "/", which left an empty dashboard
+  without a session.
 - Icon: the Gladys Assistant logo with a small house badge (themed icon too).
 - System WebView only, no Google Play Services, no library; English and French.

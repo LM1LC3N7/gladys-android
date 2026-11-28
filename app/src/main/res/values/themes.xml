@@ -45,6 +45,13 @@
         <item name="android:letterSpacing">0.02</item>
     </style>
 
+    <style name="Text.TitleSmall" parent="">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:letterSpacing">0.01</item>
+        <item name="android:textColor">@color/on_secondary_container</item>
+    </style>
+
     <style name="Text.LabelLarge" parent="">
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textSize">14sp</item>

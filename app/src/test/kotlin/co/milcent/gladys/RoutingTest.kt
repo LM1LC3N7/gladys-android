@@ -10,6 +10,7 @@ class RoutingTest {
     @Test
     fun `the typed address becomes an origin`() {
         assertEquals("http://gladys.lan", Urls.normalizeLocal("http://gladys.lan"))
+        assertEquals(Config.DEFAULT_LOCAL, Urls.normalizeLocal("gladys.local"))
         assertEquals("http://gladys.lan", Urls.normalizeLocal("  gladys.lan/ "))
         assertEquals("http://gladys.lan", Urls.normalizeLocal("HTTP://Gladys.LAN:80"))
         assertEquals("http://192.168.1.20:8080", Urls.normalizeLocal("192.168.1.20:8080"))
@@ -86,5 +87,25 @@ class RoutingTest {
         assertEquals(30_000L, Timing.retryDelay(5))
         assertEquals(30_000L, Timing.retryDelay(50))
         assertEquals(2_000L, Timing.retryDelay(0))
+    }
+
+    @Test
+    fun `login and sign up pages are told apart from Gladys itself`() {
+        assertTrue(Urls.isAuthPage("http://gladys.local/login"))
+        assertTrue(Urls.isAuthPage("https://plus.gladysassistant.com/login/"))
+        assertTrue(Urls.isAuthPage("https://plus.gladysassistant.com/signup/create-account-local?x=1"))
+        assertTrue(Urls.isAuthPage("http://gladys.local/reset-password#token"))
+        assertFalse(Urls.isAuthPage("http://gladys.local/dashboard"))
+        assertFalse(Urls.isAuthPage("http://gladys.local/loginx"))
+        assertFalse(Urls.isAuthPage("http://gladys.local/"))
+        assertFalse(Urls.isAuthPage(null))
+    }
+
+    @Test
+    fun `back never lands on the root nor on a login page`() {
+        assertTrue(Urls.isEntryPage("http://gladys.local/"))
+        assertTrue(Urls.isEntryPage("https://plus.gladysassistant.com"))
+        assertTrue(Urls.isEntryPage("http://gladys.local/login"))
+        assertFalse(Urls.isEntryPage("http://gladys.local/dashboard/2"))
     }
 }

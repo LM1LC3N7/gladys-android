@@ -27,7 +27,8 @@ officielle.
 **Premier lancement**, deux questions posées une seule fois :
 
 1. Avez-vous Gladys à la maison ? Si oui, son adresse (proposée :
-   `http://gladys.lan`).
+   `http://gladys.local`, le nom annoncé sur le réseau par GladysOS ; tout autre
+   nom ou IP fonctionne, `http://gladys.lan` par exemple).
 2. Êtes-vous abonné à Gladys Plus ? Sans Gladys à la maison ni Gladys Plus,
    l'application ouvre la page de Gladys Plus et repose la question au lancement
    suivant.
@@ -61,9 +62,18 @@ alors sa connexion à Gladys (ou à Gladys Plus) et la rétablit avant d'envoyer
 moindre commande. Allumer une lampe juste après être revenu fonctionne donc.
 
 Vous vous connectez une fois à la maison et une fois sur Gladys Plus : ce sont
-deux sites distincts, avec chacun sa session, toutes deux conservées.
+deux sites distincts, avec chacun sa session et son compte, toutes deux
+conservées. Sur une page de connexion, un bandeau indique laquelle c'est (votre
+Gladys à la maison, avec son adresse, ou Gladys Plus) et donc quel compte
+utiliser.
 
-**Bouton retour** : revient en arrière dans Gladys ; sur la première page,
+**Langue** : français ou anglais, selon le téléphone. Sur Android 13+,
+Paramètres, Applications, Gladys, Langue la choisit pour cette application
+seulement. La langue de l'interface de Gladys elle-même est celle de votre
+compte Gladys.
+
+**Bouton retour** : revient en arrière dans Gladys, jamais vers une page de
+connexion ni vers la page racine (qui ne fait que rediriger) ; sinon
 l'application passe en arrière-plan sans se fermer, la réouverture est alors
 immédiate.
 
@@ -73,6 +83,8 @@ immédiate.
   HTTP, ou en HTTPS avec un certificat de confiance pour le téléphone (une
   autorité installée par vous sur le téléphone est acceptée pour elle, jamais
   pour Gladys Plus).
+- `gladys.local` est trouvé par mDNS : si votre téléphone ou votre réseau ne le
+  résout pas, saisissez plutôt l'adresse IP de votre Gladys.
 - Si le Wi-Fi de la maison n'a pas d'accès Internet, Android peut garder les
   données mobiles comme réseau : l'application utilise alors Gladys Plus.
 - Les liens vers d'autres sites, les téléchargements et les intégrations de
