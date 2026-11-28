@@ -63,6 +63,7 @@ class MainActivity : Activity() {
     private lateinit var accountBanner: View
     private lateinit var accountTitle: TextView
     private lateinit var accountText: TextView
+    private lateinit var accountLater: Button
     private lateinit var chip: View
     private lateinit var chipSpinner: ProgressBar
     private lateinit var chipText: TextView
@@ -84,6 +85,28 @@ class MainActivity : Activity() {
     private var fileCallback: ValueCallback<Array<Uri>>? = null
 
     private val retry = Runnable { resolve() }
+
+    /** Gladys Plus is shown on purpose, for its login right after the one at home. */
+    private var pairing = false
+
+    /** The "ready" message is shown once the page after pairing is drawn. */
+    private var readyPending = false
+
+    /** Origin of the last login page seen: leaving it for a page of Gladys is a login. */
+    private var authOrigin: String? = null
+
+    /** Page of Gladys waiting to prove a session by staying on screen. */
+    private var sessionUrl: String? = null
+
+    // The Gladys front sends a visitor without a session to its login page right after
+    // loading: a page of Gladys still shown a moment later means a session.
+    private val sessionCheck =
+        Runnable {
+            val url = sessionUrl
+            val target = current
+            if (url != null && target != null && web.url == url && isPageOf(target, url)) onSession(target)
+        }
+    private val hideReady = Runnable { hideChip() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -123,6 +146,7 @@ class MainActivity : Activity() {
         super.onStop()
         network.stop()
         main.removeCallbacks(retry)
+        main.removeCallbacks(sessionCheck)
         // The page is told that it is hidden (visibilitychange): Gladys checks its
         // connection by itself when it is visible again, before sending any command.
         web.onPause()
@@ -233,6 +257,10 @@ class MainActivity : Activity() {
             showChip(getString(R.string.status_offline), spinner = false)
             return
         }
+        if (pairing) {
+            open(Target.PLUS)
+            return
+        }
         val localOrigin = answers.localOrigin
         if (localOrigin == null || !network.mayReachHome()) {
             open(answers.decide(localAnswers = false))
@@ -270,6 +298,7 @@ class MainActivity : Activity() {
         val switching = current != null && current != Target.UNREACHABLE && current != target && pageShown
         val status =
             when {
+                pairing -> R.string.status_pairing
                 switching && target == Target.LOCAL -> R.string.status_switch_home
                 switching -> R.string.status_switch_plus
                 target == Target.LOCAL -> R.string.status_loading_home
@@ -335,6 +364,10 @@ class MainActivity : Activity() {
             cacheMode = WebSettings.LOAD_DEFAULT // the HTTP cache keeps the interface on the phone
         }
         WebView.setWebContentsDebuggingEnabled(applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0)
+        // Password managers (1Password, Bitwarden, ...) fill the login forms of the page
+        // through the autofill service of Android, which the WebView feeds with the fields
+        // and the web domain (plus.gladysassistant.com, gladys.local).
+        web.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_YES
         web.webViewClient = Client()
         web.webChromeClient = Chrome()
         web.setDownloadListener { url, _, _, _, _ -> openExternally(Uri.parse(url)) }
@@ -352,6 +385,7 @@ class MainActivity : Activity() {
         // Called for every navigation, the in-page ones of the Gladys front included.
         override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
             showAccountBanner(url)
+            watchSession(url)
         }
 
         override fun onPageFinished(view: WebView, url: String) {
@@ -412,6 +446,48 @@ class MainActivity : Activity() {
         }
     }
 
+    /** Notes when the user has a session on the target shown, at once after a login. */
+    private fun watchSession(url: String) {
+        main.removeCallbacks(sessionCheck)
+        val target = current ?: return
+        if (Urls.isAuthPage(url)) {
+            authOrigin = Urls.originOf(url)
+            return
+        }
+        if (!isPageOf(target, url)) return
+        if (authOrigin == Urls.originOf(url)) {
+            authOrigin = null
+            onSession(target)
+        } else {
+            sessionUrl = url
+            main.postDelayed(sessionCheck, Timing.SESSION_STABLE_MS)
+        }
+    }
+
+    /** Whether [url] is a page of Gladys itself (not the root nor a login page) on [target]. */
+    private fun isPageOf(target: Target, url: String): Boolean =
+        Urls.originOf(url) == config?.originOf(target) && !Urls.isEntryPage(url)
+
+    private fun onSession(target: Target) {
+        val answers = config ?: return
+        if (!store.hasSession(target)) store.markSession(target)
+        if (pairing && target == Target.PLUS) {
+            readyPending = true
+            endPairing()
+        } else if (answers.shouldPairPlus(target, store.hasSession(Target.PLUS), store.pairingDone)) {
+            pairing = true
+            open(Target.PLUS)
+        }
+    }
+
+    /** Back to the automatic choice: after the Gladys Plus login, or when put off. */
+    private fun endPairing() {
+        pairing = false
+        store.pairingDone = true
+        accountLater.visibility = View.GONE
+        resolve()
+    }
+
     /** On a login page, says which Gladys it is: the accounts of home and Gladys Plus differ. */
     private fun showAccountBanner(url: String?) {
         val target = current
@@ -419,7 +495,12 @@ class MainActivity : Activity() {
             accountBanner.visibility = View.GONE
             return
         }
-        if (target == Target.PLUS) {
+        val pairingLogin = pairing && target == Target.PLUS
+        accountLater.visibility = if (pairingLogin) View.VISIBLE else View.GONE
+        if (pairingLogin) {
+            accountTitle.text = getString(R.string.account_pairing_title)
+            accountText.text = getString(R.string.account_pairing_text)
+        } else if (target == Target.PLUS) {
             accountTitle.text = getString(R.string.account_plus_title)
             accountText.text = getString(R.string.account_plus_text)
         } else {
@@ -433,6 +514,11 @@ class MainActivity : Activity() {
     private fun revealPage() {
         pageShown = true
         hideChip()
+        if (readyPending && current == Target.LOCAL) {
+            readyPending = false
+            showChip(getString(R.string.status_ready), spinner = false)
+            main.postDelayed(hideReady, Timing.READY_MESSAGE_MS)
+        }
         placeholder.visibility = View.GONE
         if (snapshot.visibility == View.VISIBLE) {
             snapshot
@@ -513,6 +599,8 @@ class MainActivity : Activity() {
         accountBanner = findViewById(R.id.account_banner)
         accountTitle = findViewById(R.id.account_title)
         accountText = findViewById(R.id.account_text)
+        accountLater = findViewById(R.id.account_later)
+        accountLater.setOnClickListener { endPairing() }
         chip = findViewById(R.id.chip)
         chipSpinner = findViewById(R.id.chip_spinner)
         chipText = findViewById(R.id.chip_text)
@@ -566,6 +654,7 @@ class MainActivity : Activity() {
     }
 
     private fun showChip(text: String, spinner: Boolean) {
+        main.removeCallbacks(hideReady)
         chipText.text = text
         chipSpinner.visibility = if (spinner) View.VISIBLE else View.GONE
         chip.visibility = View.VISIBLE

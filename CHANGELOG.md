@@ -20,6 +20,9 @@ All notable changes are documented here. The format follows
   outlined text field, status shown like a snackbar.
 - On login pages, a banner says which Gladys it is (home, with its address, or
   Gladys Plus) and so which account to use.
+- Right after the first login at home, the Gladys Plus login is opened once
+  (*Last step*, or *Later*), then the choice is automatic again.
+- Password managers fill the login forms (Android autofill on the WebView).
 - Per-app language in the Android 13+ settings (English, French; new
   translations are listed by themselves).
 - Back never returns to a login page nor to "/", which left an empty dashboard

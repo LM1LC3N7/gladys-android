@@ -39,6 +39,12 @@
     <string name="account_local_title">Votre Gladys à la maison (%1$s)</string>
     <string name="account_local_text">Connectez-vous avec le compte créé sur votre propre Gladys, pas celui de Gladys Plus.</string>
 
+    <string name="account_pairing_title">Dernière étape : Gladys Plus</string>
+    <string name="account_pairing_text">Connectez-vous maintenant à votre compte Gladys Plus, pour joindre aussi Gladys hors de chez vous. Une seule fois.</string>
+    <string name="later">Plus tard</string>
+    <string name="status_pairing">Dernière étape : ouverture de Gladys Plus…</string>
+    <string name="status_ready">C\'est prêt : l\'application ouvre Gladys à la maison ou par Gladys Plus, selon le réseau.</string>
+
     <string name="no_app_for_link">Aucune application ne peut ouvrir ce lien.</string>
     <string name="url_plus_offer">https://gladysassistant.com/fr/plus/</string>
 </resources>

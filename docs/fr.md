@@ -65,7 +65,12 @@ Vous vous connectez une fois à la maison et une fois sur Gladys Plus : ce sont
 deux sites distincts, avec chacun sa session et son compte, toutes deux
 conservées. Sur une page de connexion, un bandeau indique laquelle c'est (votre
 Gladys à la maison, avec son adresse, ou Gladys Plus) et donc quel compte
-utiliser.
+utiliser. Juste après votre première connexion à la maison, l'application
+ouvre la connexion à Gladys Plus (*Dernière étape*, ou *Plus tard*), pour que
+Gladys fonctionne aussi hors de chez vous sans mauvaise surprise ; ensuite tout
+redevient automatique. Les gestionnaires de mots de passe (1Password,
+Bitwarden...) peuvent remplir ces formulaires via le service de saisie
+automatique d'Android.
 
 **Langue** : français ou anglais, selon le téléphone. Sur Android 13+,
 Paramètres, Applications, Gladys, Langue la choisit pour cette application

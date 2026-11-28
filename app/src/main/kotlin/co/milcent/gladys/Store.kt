@@ -30,7 +30,19 @@ class Store(context: Context) {
         get() = prefs.getString(KEY_PAGE, null) ?: "/"
         set(value) = prefs.edit().putString(KEY_PAGE, value).apply()
 
+    /** Whether a session was seen on [target]: the user logged in there once. */
+    fun hasSession(target: Target): Boolean = prefs.getBoolean(KEY_SESSION + target.name, false)
+
+    fun markSession(target: Target) = prefs.edit().putBoolean(KEY_SESSION + target.name, true).apply()
+
+    /** The second login (Gladys Plus after home) was done or put off: never asked again. */
+    var pairingDone: Boolean
+        get() = prefs.getBoolean(KEY_PAIRING_DONE, false)
+        set(value) = prefs.edit().putBoolean(KEY_PAIRING_DONE, value).apply()
+
     private companion object {
+        const val KEY_SESSION = "session_"
+        const val KEY_PAIRING_DONE = "pairing_done"
         const val KEY_DONE = "setup_done"
         const val KEY_LOCAL = "local_origin"
         const val KEY_PLUS = "has_plus"

@@ -108,4 +108,15 @@ class RoutingTest {
         assertTrue(Urls.isEntryPage("http://gladys.local/login"))
         assertFalse(Urls.isEntryPage("http://gladys.local/dashboard/2"))
     }
+
+    @Test
+    fun `Gladys Plus is offered once, right after logging in at home`() {
+        val both = Config("http://gladys.local", hasPlus = true)
+        assertTrue(both.shouldPairPlus(Target.LOCAL, plusSession = false, pairingDone = false))
+        assertFalse(both.shouldPairPlus(Target.LOCAL, plusSession = true, pairingDone = false))
+        assertFalse(both.shouldPairPlus(Target.LOCAL, plusSession = false, pairingDone = true))
+        assertFalse(both.shouldPairPlus(Target.PLUS, plusSession = false, pairingDone = false))
+        assertFalse(Config("http://gladys.local", hasPlus = false).shouldPairPlus(Target.LOCAL, false, false))
+        assertFalse(Config(null, hasPlus = true).shouldPairPlus(Target.LOCAL, false, false))
+    }
 }

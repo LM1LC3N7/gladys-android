@@ -56,7 +56,11 @@ a light right after coming back works.
 You log in once at home and once on Gladys Plus: they are two separate sites
 with their own sessions and accounts, both kept by the app. On a login page, a
 banner says which one it is (your Gladys at home, with its address, or Gladys
-Plus) and so which account to use.
+Plus) and so which account to use. Right after your first login at home, the
+app opens the Gladys Plus login (*Last step*, or *Later*), so that Gladys also
+works away from home without a surprise; then everything is automatic again.
+Password managers (1Password, Bitwarden...) can fill these forms through the
+autofill service of Android.
 
 **Language**: English or French, following the phone. On Android 13+, Settings,
 Apps, Gladys, Language sets it for this app only. The language of the Gladys

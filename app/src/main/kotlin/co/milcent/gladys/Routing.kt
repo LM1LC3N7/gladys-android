@@ -32,6 +32,15 @@ data class Config(val localOrigin: String?, val hasPlus: Boolean) {
             else -> Target.UNREACHABLE
         }
 
+    /**
+     * Whether to open Gladys Plus right after a session appeared on [target], so that the
+     * user logs in there too while at it: the two accounts differ, and being asked for the
+     * Gladys Plus one later, away from home, is a bad surprise. Only from home (Gladys at
+     * home cannot be forced from away), once ([pairingDone]).
+     */
+    fun shouldPairPlus(target: Target, plusSession: Boolean, pairingDone: Boolean): Boolean =
+        localOrigin != null && hasPlus && target == Target.LOCAL && !plusSession && !pairingDone
+
     companion object {
         const val PLUS_ORIGIN = "https://plus.gladysassistant.com"
         // The name GladysOS (the Raspberry Pi image of Gladys) announces on the network (mDNS).
@@ -125,6 +134,12 @@ object Timing {
 
     /** Connect and read timeouts of that request, under the deadline. */
     const val PROBE_TIMEOUT_MS = 1_200
+
+    /** A page that is not a login page, still shown this long after loading, has a session. */
+    const val SESSION_STABLE_MS = 3_000L
+
+    /** How long the "ready" message stays once both sessions exist. */
+    const val READY_MESSAGE_MS = 5_000L
 
     /** A change of network is acted on once it has settled for this long. */
     const val NETWORK_DEBOUNCE_MS = 700L
