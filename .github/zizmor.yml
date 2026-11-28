@@ -1,0 +1,5 @@
+rules:
+  # zizmor recommends the new "$/" self-repository syntax, which actionlint
+  # rejects. "./" is the documented, equivalent form for same-repo calls.
+  self-repository:
+    disable: true

@@ -1,0 +1,10 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:MainActivity.kt$MainActivity$private fun open(target: Target)</ID>
+    <ID>LongParameterList:MainActivity.kt$MainActivity$( title: String, text: String?, hint: String?, primary: Pair&lt;String, () -&gt; Unit&gt;, secondary: Pair&lt;String, () -&gt; Unit&gt;? = null, back: Pair&lt;String, () -&gt; Unit&gt;? = null, step: Int? = null, )</ID>
+    <ID>MagicNumber:Routing.kt$Timing$4</ID>
+    <ID>TooManyFunctions:MainActivity.kt$MainActivity : Activity</ID>
+  </CurrentIssues>
+</SmellBaseline>

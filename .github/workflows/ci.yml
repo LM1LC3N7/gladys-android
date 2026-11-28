@@ -1,38 +1,131 @@
-# -----------------------------------------------------------------------------
-# Continuous integration: every push to main and every pull request.
-#
-# Gates: unit tests (JVM), Android Lint (warnings are errors) and the release
-# build (R8). The APK is built unsigned here; only the Release workflow signs.
-# -----------------------------------------------------------------------------
+# Main quality gate. Stages, cheapest first, each one blocking the next:
+#   1. fast  (~1 min) : workflow security (actionlint, zizmor), Kotlin style
+#                       and static analysis (ktlint, detekt).
+#   2. build (~5 min) : Android Lint (warnings = errors), unit tests, R8 release
+#                       build, then the APK policy gate (no Google, permissions,
+#                       WebView hardening, battery).
+# Triggers are deliberately few to save Actions minutes: PRs, pushes to main,
+# manual runs, and calls from the release workflow. Doc-only changes skip CI.
 name: CI
 
 on:
-  push:
-    branches:
-      - main
   pull_request:
+    paths-ignore: ["**.md", "docs/**", "LICENSE"]
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "docs/**", "LICENSE"]
+  workflow_dispatch:
+  workflow_call:
 
-permissions:
-  contents: read
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    name: Test, lint & build
+  fast:
+    name: Fast checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Set up Java
-        uses: actions/setup-java@v6
+      - name: Lint workflows (actionlint)
+        env:
+          ACTIONLINT_VERSION: 1.7.12
+          ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+        run: |
+          archive="actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/$archive" \
+            "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/${archive}"
+          echo "${ACTIONLINT_SHA256}  $RUNNER_TEMP/$archive" | sha256sum --check --quiet
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" -color
+
+      - name: Audit workflow security (zizmor)
+        run: pipx run zizmor==1.33.1 --format=github --min-severity=low .github/workflows
+
+      - name: Lint CI scripts (shellcheck, ruff)
+        run: |
+          shellcheck -x scripts/ci/*.sh
+          pipx run ruff==0.17.6 check --config scripts/ci/ruff.toml scripts/ci/
+          pipx run ruff==0.17.6 format --check --config scripts/ci/ruff.toml scripts/ci/
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
-          java-version: 21
+          java-version: "21"
 
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v6
+      - name: Kotlin style and static analysis (ktlint, detekt)
+        run: scripts/ci/kotlin-quality.sh
 
-      - name: Test, lint and build
-        run: ./gradlew --no-daemon testDebugUnitTest lintDebug lintRelease assembleRelease
+      - name: Upload reports
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fast-reports
+          path: build/reports/ci/
+          retention-days: 7
+
+  build:
+    name: Lint, tests, release build, APK policy
+    needs: fast
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check the project contract
+        run: |
+          test -x gradlew || { echo "::error::gradlew is missing (see docs/ci.md)"; exit 1; }
+          test -f gradle/wrapper/gradle-wrapper.properties
+          grep -q '^distributionSha256Sum=' gradle/wrapper/gradle-wrapper.properties \
+            || echo "::warning::gradle-wrapper.properties has no distributionSha256Sum"
+          test -f gradle/verification-metadata.xml \
+            || echo "::warning::no gradle/verification-metadata.xml: dependency checksums are not verified"
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      # Validates the wrapper checksum, caches Gradle state. Only main writes the
+      # cache, so a PR cannot poison it.
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+
+      - name: Android Lint, unit tests, release build
+        run: |
+          set -a; source config/ci.env; set +a
+          # shellcheck disable=SC2086 # task list is intentionally word-split
+          ./gradlew --init-script config/ci.init.gradle --stacktrace $GRADLE_CHECK_TASKS
+
+      - name: APK policy gate
+        run: python3 -I scripts/ci/verify_apk.py "$(scripts/ci/find-apk.sh)"
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: build-reports
+          path: |
+            **/build/reports/
+            **/build/test-results/
+          retention-days: 7
+
+      - name: Upload release APK (unsigned)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: apk-unsigned
+          path: "**/build/outputs/apk/release/*.apk"
+          retention-days: 7

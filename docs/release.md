@@ -29,6 +29,15 @@ Then in GitHub, Settings, Secrets and variables, Actions, add:
 | `SIGNING_KEY_ALIAS` | `gladys` |
 | `SIGNING_KEY_PASSWORD` | key password |
 
+Better: create the **`release` environment** (Settings, Environments) with a
+required reviewer and store the four secrets there instead: only the release
+job can read them.
+
+Before signing, the workflow runs the whole CI and the emulator smoke test,
+builds without any cache, then checks the signed APK (signature, version, no
+Google). Each APK carries a build provenance attestation:
+`gh attestation verify gladys-X.Y.Z.apk -R LM1LC3N7/gladys-android`.
+
 Delete `gladys-release.jks.b64` afterwards and keep `gladys-release.jks` in a
 backup (password manager, offline storage). Never commit it (`.gitignore`
 excludes `*.jks`).
@@ -51,6 +60,13 @@ passe**. Un APK signé avec une autre clé ne peut pas mettre à jour l'applicat
 installée (il faudrait la désinstaller, et perdre les sessions).
 
 Créez-la avec les commandes ci-dessus, puis ajoutez les quatre secrets du
-tableau dans GitHub (Settings, Secrets and variables, Actions). Supprimez
+tableau dans GitHub (Settings, Secrets and variables, Actions), ou mieux dans
+l'environnement **`release`** (Settings, Environments) avec un relecteur
+obligatoire : seul le job de publication peut alors les lire.
+
+Avant de signer, le workflow exécute toute la CI et le test sur émulateur,
+compile sans cache, puis contrôle l'APK signé (signature, version, absence de
+Google). Chaque APK est accompagné d'une attestation de provenance :
+`gh attestation verify gladys-X.Y.Z.apk -R LM1LC3N7/gladys-android`. Supprimez
 ensuite le fichier `.b64` et gardez `gladys-release.jks` en lieu sûr ; ne le
 committez jamais.

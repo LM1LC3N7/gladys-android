@@ -15,3 +15,8 @@ The app loads only two origins (the Gladys at home typed at the first launch,
 and `https://plus.gladysassistant.com`); every other link opens in the
 browser. Gladys Plus is HTTPS only, with the system certificate authorities
 only. Sessions are kept in the app storage, excluded from backups.
+
+Every change goes through automated gates (docs/ci.md): Android Lint security
+checks, CodeQL, workflow audit, and a check of the built APK (no Google SDK or
+tracker, permission allow-list, no JavaScript bridge, no TLS error bypass, no
+remote debugging). Release APKs carry a build provenance attestation.

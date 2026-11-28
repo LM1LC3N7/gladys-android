@@ -1,0 +1,8 @@
+line-length = 120
+target-version = "py312"
+
+[lint]
+select = ["E", "F", "W", "B", "UP", "S", "PL", "I", "RUF"]
+# S603: subprocess calls only run SDK tools with fixed arguments.
+# PLR*: script-style functions, thresholds not meaningful here.
+ignore = ["S603", "PLR0912", "PLR0913", "PLR0915", "PLR2004"]
