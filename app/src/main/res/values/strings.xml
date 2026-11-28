@@ -51,6 +51,16 @@
     <string name="status_pairing">Last step: opening Gladys Plus…</string>
     <string name="status_ready">All set: the app opens Gladys at home or through Gladys Plus, depending on the network.</string>
 
+    <string name="login_fill">Fill with my password manager</string>
+    <string name="login_title">Log in to your Gladys at home</string>
+    <string name="login_text">Your password manager can fill these fields: the page of your Gladys at home, in HTTP, cannot be filled by it.</string>
+    <string name="login_hint">The app types them into the login page of %1$s and sends it. They are not kept.</string>
+    <string name="login_email">Email</string>
+    <string name="login_password">Password</string>
+    <string name="login_submit">Log in</string>
+    <string name="login_type_in_page">Type in the page instead</string>
+    <string name="login_no_fields">The login form of Gladys was not found.</string>
+
     <string name="no_app_for_link">No app can open this link.</string>
     <string name="url_plus_offer">https://gladysassistant.com/plus/</string>
 </resources>

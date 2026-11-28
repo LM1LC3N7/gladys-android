@@ -69,8 +69,12 @@ utiliser. Juste après votre première connexion à la maison, l'application
 ouvre la connexion à Gladys Plus (*Dernière étape*, ou *Plus tard*), pour que
 Gladys fonctionne aussi hors de chez vous sans mauvaise surprise ; ensuite tout
 redevient automatique. Les gestionnaires de mots de passe (1Password,
-Bitwarden...) peuvent remplir ces formulaires via le service de saisie
-automatique d'Android.
+Bitwarden...) remplissent ces formulaires via le service de saisie automatique
+d'Android sur Gladys Plus (HTTPS). La WebView ne leur présente jamais une page en
+HTTP (`http://gladys.lan`) : sur la Gladys de la maison en HTTP, le bandeau
+propose donc *Remplir avec mon gestionnaire de mots de passe*, un formulaire
+natif qu'ils remplissent, que l'application saisit dans la page de connexion et
+envoie (rien n'est conservé).
 
 **Langue** : français ou anglais, selon le téléphone. Sur Android 13+,
 Paramètres, Applications, Gladys, Langue la choisit pour cette application

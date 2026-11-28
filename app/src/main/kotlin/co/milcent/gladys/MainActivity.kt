@@ -18,6 +18,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowInsets
 import android.view.WindowInsetsController
+import android.view.autofill.AutofillManager
 import android.view.inputmethod.InputMethodManager
 import android.webkit.CookieManager
 import android.webkit.ValueCallback
@@ -63,7 +64,10 @@ class MainActivity : Activity() {
     private lateinit var accountBanner: View
     private lateinit var accountTitle: TextView
     private lateinit var accountText: TextView
-    private lateinit var accountLater: Button
+    private lateinit var accountAction: Button
+    private lateinit var loginFields: View
+    private lateinit var loginEmail: EditText
+    private lateinit var loginPassword: EditText
     private lateinit var chip: View
     private lateinit var chipSpinner: ProgressBar
     private lateinit var chipText: TextView
@@ -484,7 +488,7 @@ class MainActivity : Activity() {
     private fun endPairing() {
         pairing = false
         store.pairingDone = true
-        accountLater.visibility = View.GONE
+        accountAction.visibility = View.GONE
         resolve()
     }
 
@@ -496,7 +500,15 @@ class MainActivity : Activity() {
             return
         }
         val pairingLogin = pairing && target == Target.PLUS
-        accountLater.visibility = if (pairingLogin) View.VISIBLE else View.GONE
+        val nativeLogin = target == Target.LOCAL && config?.localOrigin?.startsWith("http:") == true
+        accountAction.visibility = if (pairingLogin || nativeLogin) View.VISIBLE else View.GONE
+        if (pairingLogin) {
+            accountAction.text = getString(R.string.later)
+            accountAction.setOnClickListener { endPairing() }
+        } else if (nativeLogin) {
+            accountAction.text = getString(R.string.login_fill)
+            accountAction.setOnClickListener { askLocalLogin() }
+        }
         if (pairingLogin) {
             accountTitle.text = getString(R.string.account_pairing_title)
             accountText.text = getString(R.string.account_pairing_text)
@@ -509,6 +521,53 @@ class MainActivity : Activity() {
             accountText.text = getString(R.string.account_local_text)
         }
         accountBanner.visibility = View.VISIBLE
+    }
+
+    /** The native login form, for the password manager, put into the page on submit. */
+    private fun askLocalLogin() {
+        val host = config?.localOrigin?.substringAfter("://") ?: return
+        showPanel(
+            title = getString(R.string.login_title),
+            text = getString(R.string.login_text),
+            hint = getString(R.string.login_hint, host),
+            primary = getString(R.string.login_submit) to { submitLocalLogin() },
+            back = getString(R.string.login_type_in_page) to { closeLocalLogin() },
+        )
+        loginFields.visibility = View.VISIBLE
+        loginPassword.setOnEditorActionListener { _, _, _ ->
+            submitLocalLogin()
+            true
+        }
+        loginEmail.requestFocus()
+        setupBack = { closeLocalLogin() }
+    }
+
+    private fun submitLocalLogin() {
+        val email = loginEmail.text.toString().trim()
+        val password = loginPassword.text.toString()
+        if (email.isEmpty() || password.isEmpty()) return
+        val origin = config?.localOrigin
+        // Only into the login page of the configured Gladys at home, nowhere else.
+        if (current != Target.LOCAL || Urls.originOf(web.url ?: "") != origin || !Urls.isAuthPage(web.url)) {
+            closeLocalLogin()
+            return
+        }
+        // The password manager offers to save what was typed by hand.
+        getSystemService(AutofillManager::class.java)?.commit()
+        web.evaluateJavascript(LoginScript.fill(email, password)) { result ->
+            if (result?.contains(LoginScript.NO_FIELDS) == true) {
+                Toast.makeText(this, R.string.login_no_fields, Toast.LENGTH_LONG).show()
+            }
+        }
+        closeLocalLogin()
+    }
+
+    private fun closeLocalLogin() {
+        loginEmail.text.clear()
+        loginPassword.text.clear()
+        loginFields.visibility = View.GONE
+        setupBack = null
+        hidePanel()
     }
 
     private fun revealPage() {
@@ -599,8 +658,10 @@ class MainActivity : Activity() {
         accountBanner = findViewById(R.id.account_banner)
         accountTitle = findViewById(R.id.account_title)
         accountText = findViewById(R.id.account_text)
-        accountLater = findViewById(R.id.account_later)
-        accountLater.setOnClickListener { endPairing() }
+        accountAction = findViewById(R.id.account_action)
+        loginFields = findViewById(R.id.login_fields)
+        loginEmail = findViewById(R.id.login_email)
+        loginPassword = findViewById(R.id.login_password)
         chip = findViewById(R.id.chip)
         chipSpinner = findViewById(R.id.chip_spinner)
         chipText = findViewById(R.id.chip_text)
@@ -625,6 +686,7 @@ class MainActivity : Activity() {
         panelHint.setTextOrHide(hint)
         panelInputLabel.visibility = View.GONE
         panelInput.visibility = View.GONE
+        loginFields.visibility = View.GONE
         panelInput.error = null
         panelPrimary.bind(primary)
         panelSecondary.bind(secondary)
