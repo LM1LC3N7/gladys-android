@@ -50,4 +50,9 @@ app/src/test/...     RoutingTest
 - **Versions belong to the Release workflow** (`version.properties`).
   **Changelog** under `## [Unreleased]`. **User-facing text** in English
   (`values/`) and French (`values-fr/`); docs (README.md, docs/fr.md) in sync.
+- **Look**: Material 3 by hand on platform views: color roles in
+  `res/values*/colors.xml` (dynamic system palettes in `values-v31`), type scale
+  and buttons in `themes.xml`. Use the roles, never raw colors in layouts.
+- Icon: Gladys logo redrawn in `drawable/gladys_logo.xml` + house badge
+  (`ic_launcher_foreground.xml`, `ic_launcher_monochrome.xml`).
 - Style: Kotlin official style, comments in English explain why.

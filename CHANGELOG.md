@@ -15,4 +15,8 @@ All notable changes are documented here. The format follows
   changes while the app is on screen.
 - The last page seen shown at once on launch, the page reopened at the same
   path, a status message during every wait, retries with a growing delay.
+- Material 3 look without a library: dynamic colors of the system on Android
+  12+, light and dark themes, system splash screen, full width rounded buttons,
+  outlined text field, status shown like a snackbar.
+- Icon: the Gladys Assistant logo with a small house badge (themed icon too).
 - System WebView only, no Google Play Services, no library; English and French.

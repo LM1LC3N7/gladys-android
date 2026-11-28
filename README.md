@@ -2,7 +2,7 @@
 
 *[Version française](docs/fr.md)*
 
-A very small Android app (about 60 KB) that opens
+A very small Android app (about 70 KB) that opens
 [Gladys Assistant](https://gladysassistant.com): **from home** when your Gladys
 answers on your network (`http://gladys.lan` for example), and through
 **[Gladys Plus](https://gladysassistant.com/plus/)** everywhere else. Unofficial.
@@ -14,6 +14,10 @@ answers on your network (`http://gladys.lan` for example), and through
   polling. The network is only looked at while the app is on screen.
 - **Two permissions**: Internet and network state. No location (the Wi-Fi name
   is never read), no notifications, nothing sent to anyone but your Gladys.
+- **Looks like Android**: Material 3, with the colors of your wallpaper on
+  Android 12+ (Material You), light and dark themes, the system splash screen.
+  The icon is the Gladys logo with a small house badge, so that it is not
+  mistaken for the Gladys web app.
 
 ## How it works
 
@@ -85,4 +89,5 @@ Releases: [docs/release.md](docs/release.md).
 ## License
 
 [Apache-2.0](LICENSE). Gladys Assistant and Gladys Plus belong to the Gladys
-Assistant project; this app is not affiliated with it and does not use its logo.
+Assistant project; this app is not affiliated with it. The icon is derived from
+the Gladys Assistant logo: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

@@ -12,6 +12,8 @@
     <string name="setup_plus_needed_text">Sans Gladys à la maison, l\'application ne joint Gladys que par Gladys Plus. Abonnez-vous, puis rouvrez l\'application.</string>
     <string name="setup_local_only_note">Hors de chez vous, l\'application ne pourra pas joindre votre Gladys sans Gladys Plus.</string>
     <string name="setup_answers_final">Ces réponses ne se modifient pas ensuite : pour recommencer, effacez les données de l\'application ou réinstallez-la.</string>
+    <string name="setup_step">Étape %1$d sur %2$d</string>
+    <string name="setup_address_label">Adresse</string>
     <string name="yes">Oui</string>
     <string name="no">Non</string>
     <string name="next">Continuer</string>

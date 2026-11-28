@@ -2,7 +2,7 @@
 
 *[English version](../README.md)*
 
-Une toute petite application Android (environ 60 Ko) qui ouvre
+Une toute petite application Android (environ 70 Ko) qui ouvre
 [Gladys Assistant](https://gladysassistant.com) : **depuis la maison** quand votre
 Gladys répond sur votre réseau (`http://gladys.lan` par exemple), et par
 **[Gladys Plus](https://gladysassistant.com/fr/plus/)** partout ailleurs. Non
@@ -17,6 +17,10 @@ officielle.
 - **Deux permissions** : Internet et état du réseau. Pas de localisation (le nom
   du Wi-Fi n'est jamais lu), pas de notification, rien n'est envoyé à qui que ce
   soit d'autre que votre Gladys.
+- **Le style d'Android** : Material 3, aux couleurs de votre fond d'écran sur
+  Android 12+ (Material You), thèmes clair et sombre, écran de démarrage du
+  système. L'icône reprend le logo de Gladys avec un petit badge maison, pour ne
+  pas la confondre avec l'application web de Gladys.
 
 ## Fonctionnement
 
@@ -85,5 +89,5 @@ APK.
 ## Licence
 
 [Apache-2.0](../LICENSE). Gladys Assistant et Gladys Plus appartiennent au projet
-Gladys Assistant ; cette application n'y est pas affiliée et n'utilise pas son
-logo.
+Gladys Assistant ; cette application n'y est pas affiliée. L'icône est dérivée
+du logo de Gladys Assistant : voir [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).

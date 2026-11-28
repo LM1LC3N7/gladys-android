@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One screen, platform views only. The root gets the system bar insets as padding. -->
+<!-- One screen, platform views styled with the Material 3 roles (res/values/themes.xml).
+     The root gets the system bar insets as padding. Z order: page, logo placeholder,
+     last page snapshot, panel, status. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/root"
@@ -13,12 +15,22 @@
         android:layout_height="match_parent"
         android:visibility="invisible" />
 
+    <!-- The logo where the splash screen left it, until the first page is drawn. -->
+    <ImageView
+        android:id="@+id/placeholder"
+        android:layout_width="96dp"
+        android:layout_height="96dp"
+        android:layout_gravity="center"
+        android:contentDescription="@null"
+        android:src="@drawable/gladys_logo" />
+
     <!-- The last page seen, shown at once while Gladys loads; it eats the touches
          so that nothing is tapped through it on the page loading underneath. -->
     <ImageView
         android:id="@+id/snapshot"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:background="@color/surface"
         android:clickable="true"
         android:contentDescription="@null"
         android:focusable="false"
@@ -31,85 +43,121 @@
         android:id="@+id/panel"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="?android:attr/colorBackground"
+        android:background="@color/surface"
         android:fillViewport="true"
         android:visibility="gone">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="center_vertical"
             android:orientation="vertical"
-            android:padding="24dp">
+            android:paddingStart="24dp"
+            android:paddingTop="48dp"
+            android:paddingEnd="24dp"
+            android:paddingBottom="24dp">
+
+            <ImageView
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:layout_marginBottom="32dp"
+                android:contentDescription="@null"
+                android:src="@drawable/gladys_logo" />
+
+            <TextView
+                android:id="@+id/panel_step"
+                style="@style/Text.LabelLarge"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp" />
 
             <TextView
                 android:id="@+id/panel_title"
+                style="@style/Text.HeadlineMedium"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingBottom="12dp"
-                android:textAppearance="?android:attr/textAppearanceLarge" />
+                android:accessibilityHeading="true" />
 
             <TextView
                 android:id="@+id/panel_text"
+                style="@style/Text.BodyLarge"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingBottom="8dp"
-                android:textAppearance="?android:attr/textAppearanceMedium" />
+                android:layout_marginTop="16dp" />
 
             <TextView
-                android:id="@+id/panel_hint"
+                android:id="@+id/panel_input_label"
+                style="@style/Text.LabelLarge"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingBottom="16dp"
-                android:textAppearance="?android:attr/textAppearanceSmall" />
+                android:layout_marginTop="32dp"
+                android:labelFor="@id/panel_input"
+                android:text="@string/setup_address_label"
+                android:visibility="gone" />
 
             <EditText
                 android:id="@+id/panel_input"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="56dp"
+                android:layout_marginTop="8dp"
                 android:autofillHints="url"
-                android:hint="@string/setup_address_title"
+                android:background="@drawable/text_field"
+                android:fontFamily="sans-serif"
                 android:imeOptions="actionDone"
                 android:inputType="textUri"
-                android:minHeight="48dp"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:textColor="@color/on_surface"
+                android:textSize="16sp"
                 android:visibility="gone" />
 
-            <LinearLayout
+            <TextView
+                android:id="@+id/panel_hint"
+                style="@style/Text.BodyMedium"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="end"
-                android:orientation="horizontal"
-                android:paddingTop="16dp">
+                android:layout_marginTop="24dp"
+                android:background="@drawable/card"
+                android:padding="16dp" />
 
-                <Button
-                    android:id="@+id/panel_secondary"
-                    style="?android:attr/buttonBarButtonStyle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" />
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:minHeight="32dp" />
 
-                <Button
-                    android:id="@+id/panel_primary"
-                    style="?android:attr/buttonBarButtonStyle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" />
-            </LinearLayout>
+            <Button
+                android:id="@+id/panel_primary"
+                style="@style/Button.Filled" />
+
+            <Button
+                android:id="@+id/panel_secondary"
+                style="@style/Button.Tonal"
+                android:layout_marginTop="12dp" />
+
+            <Button
+                android:id="@+id/panel_back"
+                style="@style/Button.Text"
+                android:layout_marginTop="8dp" />
         </LinearLayout>
     </ScrollView>
 
     <!-- What is going on, always said: never a wait without information. -->
     <LinearLayout
         android:id="@+id/chip"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="bottom|center_horizontal"
+        android:layout_gravity="bottom"
         android:layout_margin="16dp"
+        android:accessibilityLiveRegion="polite"
         android:background="@drawable/chip"
+        android:elevation="6dp"
         android:gravity="center_vertical"
+        android:minHeight="48dp"
         android:orientation="horizontal"
         android:paddingStart="16dp"
-        android:paddingTop="10dp"
+        android:paddingTop="14dp"
         android:paddingEnd="16dp"
-        android:paddingBottom="10dp"
+        android:paddingBottom="14dp"
         android:visibility="gone">
 
         <ProgressBar
@@ -117,13 +165,15 @@
             style="?android:attr/progressBarStyleSmall"
             android:layout_width="20dp"
             android:layout_height="20dp"
-            android:indeterminateTint="@color/chip_text" />
+            android:layout_marginEnd="16dp"
+            android:indeterminateTint="@color/inverse_primary" />
 
         <TextView
             android:id="@+id/chip_text"
-            android:layout_width="wrap_content"
+            style="@style/Text.BodyMedium"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:textColor="@color/chip_text" />
+            android:layout_weight="1"
+            android:textColor="@color/inverse_on_surface" />
     </LinearLayout>
 </FrameLayout>

@@ -56,6 +56,10 @@ class MainActivity : Activity() {
     private lateinit var panelInput: EditText
     private lateinit var panelPrimary: Button
     private lateinit var panelSecondary: Button
+    private lateinit var panelBack: Button
+    private lateinit var panelStep: TextView
+    private lateinit var panelInputLabel: TextView
+    private lateinit var placeholder: View
     private lateinit var chip: View
     private lateinit var chipSpinner: ProgressBar
     private lateinit var chipText: TextView
@@ -131,6 +135,7 @@ class MainActivity : Activity() {
 
     private fun askLocal() {
         showPanel(
+            step = 1,
             title = getString(R.string.setup_welcome),
             text = getString(R.string.setup_local_question),
             hint = getString(R.string.setup_local_hint),
@@ -142,12 +147,14 @@ class MainActivity : Activity() {
 
     private fun askAddress() {
         showPanel(
+            step = 1,
             title = getString(R.string.setup_address_title),
             text = null,
             hint = getString(R.string.setup_address_hint),
             primary = getString(R.string.next) to { submitAddress() },
-            secondary = getString(R.string.back) to { askLocal() },
+            back = getString(R.string.back) to { askLocal() },
         )
+        panelInputLabel.visibility = View.VISIBLE
         panelInput.visibility = View.VISIBLE
         if (panelInput.text.isEmpty()) panelInput.setText(Config.DEFAULT_LOCAL)
         panelInput.setSelection(panelInput.text.length)
@@ -171,6 +178,7 @@ class MainActivity : Activity() {
 
     private fun askPlus(localOrigin: String?) {
         showPanel(
+            step = 2,
             title = getString(R.string.setup_plus_question),
             text = getString(R.string.setup_plus_hint),
             hint = getString(R.string.setup_answers_final),
@@ -179,6 +187,7 @@ class MainActivity : Activity() {
                 getString(R.string.no) to {
                     if (localOrigin != null) finishSetup(Config(localOrigin, hasPlus = false)) else showPlusNeeded()
                 },
+            back = getString(R.string.back) to { if (localOrigin != null) askAddress() else askLocal() },
         )
         setupBack = { if (localOrigin != null) askAddress() else askLocal() }
     }
@@ -190,7 +199,7 @@ class MainActivity : Activity() {
             text = getString(R.string.setup_plus_needed_text),
             hint = null,
             primary = getString(R.string.discover_plus) to { openPlusOffer() },
-            secondary = getString(R.string.back) to { askLocal() },
+            back = getString(R.string.back) to { askLocal() },
         )
         setupBack = { askLocal() }
     }
@@ -280,6 +289,7 @@ class MainActivity : Activity() {
         if (pageShown || snapshot.visibility == View.VISIBLE) {
             // The last page stays on screen, the chip says what is going on.
             web.visibility = View.INVISIBLE
+            placeholder.visibility = View.VISIBLE
             showSnapshotIfAny()
             showChip(getString(R.string.status_error), spinner = true)
         } else {
@@ -289,7 +299,6 @@ class MainActivity : Activity() {
                 text = getString(R.string.error_text, reason),
                 hint = null,
                 primary = getString(R.string.retry) to { resolve() },
-                secondary = null,
             )
         }
         pageShown = false
@@ -397,6 +406,7 @@ class MainActivity : Activity() {
     private fun revealPage() {
         pageShown = true
         hideChip()
+        placeholder.visibility = View.GONE
         if (snapshot.visibility == View.VISIBLE) {
             snapshot
                 .animate()
@@ -469,33 +479,50 @@ class MainActivity : Activity() {
         panelInput = findViewById(R.id.panel_input)
         panelPrimary = findViewById(R.id.panel_primary)
         panelSecondary = findViewById(R.id.panel_secondary)
+        panelBack = findViewById(R.id.panel_back)
+        panelStep = findViewById(R.id.panel_step)
+        panelInputLabel = findViewById(R.id.panel_input_label)
+        placeholder = findViewById(R.id.placeholder)
         chip = findViewById(R.id.chip)
         chipSpinner = findViewById(R.id.chip_spinner)
         chipText = findViewById(R.id.chip_text)
     }
 
+    /**
+     * Shows a full screen panel: a filled [primary] button, an optional tonal [secondary]
+     * one and an optional text [back] one, the Material 3 order of emphasis.
+     */
     private fun showPanel(
         title: String,
         text: String?,
         hint: String?,
         primary: Pair<String, () -> Unit>,
-        secondary: Pair<String, () -> Unit>?,
+        secondary: Pair<String, () -> Unit>? = null,
+        back: Pair<String, () -> Unit>? = null,
+        step: Int? = null,
     ) {
+        panelStep.setTextOrHide(step?.let { getString(R.string.setup_step, it, SETUP_STEPS) })
         panelTitle.text = title
         panelText.setTextOrHide(text)
         panelHint.setTextOrHide(hint)
+        panelInputLabel.visibility = View.GONE
         panelInput.visibility = View.GONE
         panelInput.error = null
-        panelPrimary.text = primary.first
-        panelPrimary.setOnClickListener { primary.second() }
-        if (secondary == null) {
-            panelSecondary.visibility = View.GONE
-        } else {
-            panelSecondary.visibility = View.VISIBLE
-            panelSecondary.text = secondary.first
-            panelSecondary.setOnClickListener { secondary.second() }
-        }
+        panelPrimary.bind(primary)
+        panelSecondary.bind(secondary)
+        panelBack.bind(back)
         panel.visibility = View.VISIBLE
+        panel.scrollTo(0, 0)
+    }
+
+    private fun Button.bind(action: Pair<String, () -> Unit>?) {
+        if (action == null) {
+            visibility = View.GONE
+            return
+        }
+        visibility = View.VISIBLE
+        text = action.first
+        setOnClickListener { action.second() }
     }
 
     private fun hidePanel() {
@@ -608,6 +635,7 @@ class MainActivity : Activity() {
 
     private companion object {
         const val REQUEST_FILE = 1
+        const val SETUP_STEPS = 2
         const val SERVER_ERROR = 500
         const val FADE_MS = 150L
         const val JPEG_QUALITY = 80

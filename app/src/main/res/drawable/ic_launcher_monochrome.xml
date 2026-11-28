@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Themed icon (Android 13+): the same shapes in one color, the system tints them. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.15"
+        android:scaleY="0.15"
+        android:translateX="14.6"
+        android:translateY="14.6">
+        <path
+            android:pathData="M199.7,120.6 A147,147 0 1,0 403,256"
+            android:strokeColor="#FF000000"
+            android:strokeLineCap="round"
+            android:strokeWidth="61" />
+        <path
+            android:pathData="M256,148.5 A107.5,107.5 0 1,1 256,363.5 A107.5,107.5 0 1,1 256,148.5 Z"
+            android:strokeColor="#FF000000"
+            android:strokeWidth="61" />
+    </group>
+    <path
+        android:fillColor="#FF000000"
+        android:fillType="evenOdd"
+        android:pathData="M70,61.8 A8.2,8.2 0 1,1 70,78.2 A8.2,8.2 0 1,1 70,61.8 Z M70,65 L65.4,68.7 L65.4,74.6 L68.4,74.6 L68.4,71.4 L71.6,71.4 L71.6,74.6 L74.6,74.6 L74.6,68.7 Z" />
+</vector>

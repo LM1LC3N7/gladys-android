@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The splash screen of the system, on the colors of the app: the logo, then
+         the app without a flash of another color. -->
+    <style name="Theme.Gladys" parent="Base.Theme.Gladys">
+        <item name="android:windowSplashScreenBackground">@color/surface</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+    </style>
+</resources>
