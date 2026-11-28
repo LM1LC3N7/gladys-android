@@ -183,10 +183,9 @@ class MainActivity : Activity() {
             text = getString(R.string.setup_plus_hint),
             hint = getString(R.string.setup_answers_final),
             primary = getString(R.string.yes) to { finishSetup(Config(localOrigin, hasPlus = true)) },
-            secondary =
-                getString(R.string.no) to {
-                    if (localOrigin != null) finishSetup(Config(localOrigin, hasPlus = false)) else showPlusNeeded()
-                },
+            secondary = getString(R.string.no) to {
+                if (localOrigin != null) finishSetup(Config(localOrigin, hasPlus = false)) else showPlusNeeded()
+            },
             back = getString(R.string.back) to { if (localOrigin != null) askAddress() else askLocal() },
         )
         setupBack = { if (localOrigin != null) askAddress() else askLocal() }
