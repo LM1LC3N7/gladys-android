@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Native login fields for the Gladys at home in HTTP: password managers fill these,
+     not the page (see LoginScript). Added to the panel only while shown. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <TextView
+        style="@style/Text.LabelLarge"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="32dp"
+        android:labelFor="@id/login_email"
+        android:text="@string/login_email" />
+
+    <EditText
+        android:id="@+id/login_email"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_marginTop="8dp"
+        android:autofillHints="username"
+        android:background="@drawable/text_field"
+        android:fontFamily="sans-serif"
+        android:imeOptions="actionNext"
+        android:importantForAutofill="yes"
+        android:inputType="textEmailAddress"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:textColor="@color/on_surface"
+        android:textSize="16sp" />
+
+    <TextView
+        style="@style/Text.LabelLarge"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:labelFor="@id/login_password"
+        android:text="@string/login_password" />
+
+    <EditText
+        android:id="@+id/login_password"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_marginTop="8dp"
+        android:autofillHints="password"
+        android:background="@drawable/text_field"
+        android:fontFamily="sans-serif"
+        android:imeOptions="actionDone"
+        android:importantForAutofill="yes"
+        android:inputType="textPassword"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:textColor="@color/on_surface"
+        android:textSize="16sp" />
+</LinearLayout>

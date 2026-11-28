@@ -88,6 +88,9 @@ object Urls {
         return AUTH_PAGES.any { path == it || path.startsWith("$it/") }
     }
 
+    /** Whether [url] is the login page itself (not the sign up nor the password pages). */
+    fun isLoginPage(url: String?): Boolean = pageOf(url).trimEnd('/') == "/login"
+
     /**
      * Whether going back to [url] would leave the user on a page that only leads elsewhere:
      * the root (which sends to the dashboard or the login page) or an authentication page.

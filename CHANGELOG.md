@@ -24,7 +24,9 @@ All notable changes are documented here. The format follows
   (*Last step*, or *Later*), then the choice is automatic again.
 - Password managers fill the login forms: Android autofill on the WebView for
   HTTPS, and for the Gladys at home in HTTP (which Chromium never offers to
-  autofill) a native form they fill, typed into the login page by the app.
+  autofill) a native form they fill, opened at once on its login page and
+  typed into it by the app; the form exists only while shown, so that it never
+  hides the page of Gladys Plus from password managers.
 - User agent ending with `GladysAndroid/<version>`.
 - Per-app language in the Android 13+ settings (English, French; new
   translations are listed by themselves).

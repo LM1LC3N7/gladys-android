@@ -65,9 +65,14 @@ class MainActivity : Activity() {
     private lateinit var accountTitle: TextView
     private lateinit var accountText: TextView
     private lateinit var accountAction: Button
-    private lateinit var loginFields: View
-    private lateinit var loginEmail: EditText
-    private lateinit var loginPassword: EditText
+    private lateinit var loginSlot: ViewGroup
+
+    // The native login form exists only while shown (see layout/login_fields.xml).
+    private var loginEmail: EditText? = null
+    private var loginPassword: EditText? = null
+
+    /** The user chose to type in the page: no native form until the next login page. */
+    private var loginDismissed = false
     private lateinit var chip: View
     private lateinit var chipSpinner: ProgressBar
     private lateinit var chipText: TextView
@@ -394,6 +399,7 @@ class MainActivity : Activity() {
         override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
             showAccountBanner(url)
             watchSession(url)
+            offerLocalLogin(url)
         }
 
         override fun onPageFinished(view: WebView, url: String) {
@@ -535,21 +541,31 @@ class MainActivity : Activity() {
             text = getString(R.string.login_text),
             hint = getString(R.string.login_hint, host),
             primary = getString(R.string.login_submit) to { submitLocalLogin() },
-            back = getString(R.string.login_type_in_page) to { closeLocalLogin() },
+            back =
+                getString(R.string.login_type_in_page) to {
+                    loginDismissed = true
+                    closeLocalLogin()
+                },
         )
-        loginFields.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_AUTO
-        loginFields.visibility = View.VISIBLE
-        loginPassword.setOnEditorActionListener { _, _, _ ->
+        layoutInflater.inflate(R.layout.login_fields, loginSlot, true)
+        val email = loginSlot.findViewById<EditText>(R.id.login_email)
+        val password = loginSlot.findViewById<EditText>(R.id.login_password)
+        password.setOnEditorActionListener { _, _, _ ->
             submitLocalLogin()
             true
         }
-        loginEmail.requestFocus()
-        setupBack = { closeLocalLogin() }
+        loginEmail = email
+        loginPassword = password
+        email.requestFocus()
+        setupBack = {
+            loginDismissed = true
+            closeLocalLogin()
+        }
     }
 
     private fun submitLocalLogin() {
-        val email = loginEmail.text.toString().trim()
-        val password = loginPassword.text.toString()
+        val email = loginEmail?.text?.toString()?.trim().orEmpty()
+        val password = loginPassword?.text?.toString().orEmpty()
         if (email.isEmpty() || password.isEmpty()) return
         val origin = config?.localOrigin
         // Only into the login page of the configured Gladys at home, nowhere else.
@@ -568,12 +584,26 @@ class MainActivity : Activity() {
     }
 
     private fun closeLocalLogin() {
-        loginEmail.text.clear()
-        loginPassword.text.clear()
-        loginFields.visibility = View.GONE
-        loginFields.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
+        removeLoginForm()
         setupBack = null
         hidePanel()
+    }
+
+    private fun removeLoginForm() {
+        loginEmail?.text?.clear()
+        loginPassword?.text?.clear()
+        loginEmail = null
+        loginPassword = null
+        loginSlot.removeAllViews()
+    }
+
+    /** The native form at once on the login page of the Gladys at home in HTTP. */
+    private fun offerLocalLogin(url: String) {
+        if (!Urls.isAuthPage(url)) loginDismissed = false
+        val http = config?.localOrigin?.startsWith("http:") == true
+        if (current != Target.LOCAL || !http || !Urls.isLoginPage(url) || loginDismissed) return
+        if (panel.visibility == View.VISIBLE || loginEmail != null) return
+        askLocalLogin()
     }
 
     private fun revealPage() {
@@ -665,9 +695,7 @@ class MainActivity : Activity() {
         accountTitle = findViewById(R.id.account_title)
         accountText = findViewById(R.id.account_text)
         accountAction = findViewById(R.id.account_action)
-        loginFields = findViewById(R.id.login_fields)
-        loginEmail = findViewById(R.id.login_email)
-        loginPassword = findViewById(R.id.login_password)
+        loginSlot = findViewById(R.id.login_slot)
         chip = findViewById(R.id.chip)
         chipSpinner = findViewById(R.id.chip_spinner)
         chipText = findViewById(R.id.chip_text)
@@ -692,8 +720,7 @@ class MainActivity : Activity() {
         panelHint.setTextOrHide(hint)
         panelInputLabel.visibility = View.GONE
         panelInput.visibility = View.GONE
-        loginFields.visibility = View.GONE
-        loginFields.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
+        removeLoginForm()
         panelInput.error = null
         panelPrimary.bind(primary)
         panelSecondary.bind(secondary)

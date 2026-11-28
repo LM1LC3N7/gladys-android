@@ -119,4 +119,12 @@ class RoutingTest {
         assertFalse(Config("http://gladys.local", hasPlus = false).shouldPairPlus(Target.LOCAL, false, false))
         assertFalse(Config(null, hasPlus = true).shouldPairPlus(Target.LOCAL, false, false))
     }
+
+    @Test
+    fun `the login page is told apart from the other account pages`() {
+        assertTrue(Urls.isLoginPage("http://gladys.lan/login"))
+        assertTrue(Urls.isLoginPage("http://gladys.lan/login/?next=x"))
+        assertFalse(Urls.isLoginPage("http://gladys.lan/forgot-password"))
+        assertFalse(Urls.isLoginPage("http://gladys.lan/dashboard"))
+    }
 }

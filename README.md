@@ -63,9 +63,10 @@ app opens the Gladys Plus login (*Last step*, or *Later*), so that Gladys also
 works away from home without a surprise; then everything is automatic again.
 Password managers (1Password, Bitwarden...) fill these forms through the
 autofill service of Android on Gladys Plus (HTTPS). The WebView never offers an
-HTTP page (`http://gladys.lan`) to them, so on the Gladys at home in HTTP the
-banner has a *Fill with my password manager* button: a native form that they
-fill, which the app types into the login page and sends (nothing is kept).
+HTTP page (`http://gladys.lan`) to them, so the login page of the Gladys at
+home in HTTP opens a native form that they fill, which the app types into the
+page and sends (nothing is kept). *Type in the page instead* closes it; the
+banner button opens it again.
 
 **Language**: English or French, following the phone. On Android 13+, Settings,
 Apps, Gladys, Language sets it for this app only. The language of the Gladys

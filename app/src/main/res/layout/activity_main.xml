@@ -160,66 +160,13 @@
                 android:textSize="16sp"
                 android:visibility="gone" />
 
-            <!-- Native login fields for the Gladys at home in HTTP: password managers
-                 fill these, not the page (see LoginScript). Hidden from autofill until
-                 shown: otherwise password managers see these native fields next to the
-                 page of Gladys Plus, and stop filling the page. -->
-            <LinearLayout
-                android:id="@+id/login_fields"
+            <!-- The native login form (layout/login_fields.xml) goes here only while it is
+                 shown: password managers must never see its fields next to the page of
+                 Gladys Plus, or they fill the app instead of the page. -->
+            <FrameLayout
+                android:id="@+id/login_slot"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:importantForAutofill="noExcludeDescendants"
-                android:orientation="vertical"
-                android:visibility="gone">
-
-                <TextView
-                    style="@style/Text.LabelLarge"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="32dp"
-                    android:labelFor="@id/login_email"
-                    android:text="@string/login_email" />
-
-                <EditText
-                    android:id="@+id/login_email"
-                    android:layout_width="match_parent"
-                    android:layout_height="56dp"
-                    android:layout_marginTop="8dp"
-                    android:autofillHints="username"
-                    android:background="@drawable/text_field"
-                    android:fontFamily="sans-serif"
-                    android:imeOptions="actionNext"
-                    android:importantForAutofill="yes"
-                    android:inputType="textEmailAddress"
-                    android:paddingStart="16dp"
-                    android:paddingEnd="16dp"
-                    android:textColor="@color/on_surface"
-                    android:textSize="16sp" />
-
-                <TextView
-                    style="@style/Text.LabelLarge"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:labelFor="@id/login_password"
-                    android:text="@string/login_password" />
-
-                <EditText
-                    android:id="@+id/login_password"
-                    android:layout_width="match_parent"
-                    android:layout_height="56dp"
-                    android:layout_marginTop="8dp"
-                    android:autofillHints="password"
-                    android:background="@drawable/text_field"
-                    android:fontFamily="sans-serif"
-                    android:imeOptions="actionDone"
-                    android:importantForAutofill="yes"
-                    android:inputType="textPassword"
-                    android:paddingStart="16dp"
-                    android:paddingEnd="16dp"
-                    android:textColor="@color/on_surface"
-                    android:textSize="16sp" />
-            </LinearLayout>
+                android:layout_height="wrap_content" />
 
             <TextView
                 android:id="@+id/panel_hint"
