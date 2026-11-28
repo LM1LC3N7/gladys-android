@@ -12,6 +12,8 @@ answers on your network (`http://gladys.lan` for example), and through
   works on any Android 10 or newer.
 - **No battery use when closed**: no background service, no scheduled job, no
   polling. The network is only looked at while the app is on screen.
+- **Recognizable**: the WebView user agent ends with `GladysAndroid/<version>`,
+  so Gladys and Gladys Plus can tell this app from a browser.
 - **Two permissions**: Internet and network state. No location (the Wi-Fi name
   is never read), no notifications, nothing sent to anyone but your Gladys.
 - **Looks like Android**: Material 3, with the colors of your wallpaper on

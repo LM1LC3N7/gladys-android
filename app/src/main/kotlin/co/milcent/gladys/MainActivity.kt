@@ -366,6 +366,8 @@ class MainActivity : Activity() {
             allowContentAccess = false
             mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
             cacheMode = WebSettings.LOAD_DEFAULT // the HTTP cache keeps the interface on the phone
+            // Tells Gladys (logs, sessions list) that this app is the client: "GladysAndroid/1.2.3".
+            userAgentString = "$userAgentString GladysAndroid/${appVersion()}"
         }
         WebView.setWebContentsDebuggingEnabled(applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0)
         // Password managers (1Password, Bitwarden, ...) fill the login forms of the page
@@ -376,6 +378,8 @@ class MainActivity : Activity() {
         web.webChromeClient = Chrome()
         web.setDownloadListener { url, _, _, _, _ -> openExternally(Uri.parse(url)) }
     }
+
+    private fun appVersion(): String = packageManager.getPackageInfo(packageName, 0).versionName ?: "0"
 
     private inner class Client : WebViewClient() {
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
@@ -533,6 +537,7 @@ class MainActivity : Activity() {
             primary = getString(R.string.login_submit) to { submitLocalLogin() },
             back = getString(R.string.login_type_in_page) to { closeLocalLogin() },
         )
+        loginFields.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_AUTO
         loginFields.visibility = View.VISIBLE
         loginPassword.setOnEditorActionListener { _, _, _ ->
             submitLocalLogin()
@@ -566,6 +571,7 @@ class MainActivity : Activity() {
         loginEmail.text.clear()
         loginPassword.text.clear()
         loginFields.visibility = View.GONE
+        loginFields.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
         setupBack = null
         hidePanel()
     }
@@ -687,6 +693,7 @@ class MainActivity : Activity() {
         panelInputLabel.visibility = View.GONE
         panelInput.visibility = View.GONE
         loginFields.visibility = View.GONE
+        loginFields.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
         panelInput.error = null
         panelPrimary.bind(primary)
         panelSecondary.bind(secondary)

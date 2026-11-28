@@ -14,6 +14,9 @@ officielle.
 - **Aucune consommation une fois fermée** : pas de service en arrière-plan, pas
   de tâche planifiée, pas d'interrogation périodique. Le réseau n'est observé que
   lorsque l'application est à l'écran.
+- **Reconnaissable** : le user agent de la WebView se termine par
+  `GladysAndroid/<version>`, pour que Gladys et Gladys Plus distinguent cette
+  application d'un navigateur.
 - **Deux permissions** : Internet et état du réseau. Pas de localisation (le nom
   du Wi-Fi n'est jamais lu), pas de notification, rien n'est envoyé à qui que ce
   soit d'autre que votre Gladys.

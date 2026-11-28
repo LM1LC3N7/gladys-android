@@ -25,6 +25,7 @@ All notable changes are documented here. The format follows
 - Password managers fill the login forms: Android autofill on the WebView for
   HTTPS, and for the Gladys at home in HTTP (which Chromium never offers to
   autofill) a native form they fill, typed into the login page by the app.
+- User agent ending with `GladysAndroid/<version>`.
 - Per-app language in the Android 13+ settings (English, French; new
   translations are listed by themselves).
 - Back never returns to a login page nor to "/", which left an empty dashboard

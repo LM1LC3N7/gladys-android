@@ -161,11 +161,14 @@
                 android:visibility="gone" />
 
             <!-- Native login fields for the Gladys at home in HTTP: password managers
-                 fill these, not the page (see LoginScript). -->
+                 fill these, not the page (see LoginScript). Hidden from autofill until
+                 shown: otherwise password managers see these native fields next to the
+                 page of Gladys Plus, and stop filling the page. -->
             <LinearLayout
                 android:id="@+id/login_fields"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:importantForAutofill="noExcludeDescendants"
                 android:orientation="vertical"
                 android:visibility="gone">
 
