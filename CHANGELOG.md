@@ -6,6 +6,8 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-11-29
+
 ### Changed
 
 - Icon in dark mode: the official Gladys logo keeps its colors on a very dark gray
