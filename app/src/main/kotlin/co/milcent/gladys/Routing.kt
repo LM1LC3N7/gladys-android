@@ -141,6 +141,9 @@ object Timing {
     /** A page that is not a login page, still shown this long after loading, has a session. */
     const val SESSION_STABLE_MS = 3_000L
 
+    /** Two renderer crashes closer than this are a loop: the app waits for the user. */
+    const val RENDER_CRASH_LOOP_MS = 60_000L
+
     /** A login still on the login page this long after it was sent was refused. */
     const val LOGIN_ANSWER_MS = 4_000L
 

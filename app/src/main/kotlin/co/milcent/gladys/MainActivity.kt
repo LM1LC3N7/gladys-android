@@ -13,6 +13,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.text.method.PasswordTransformationMethod
 import android.view.PixelCopy
 import android.view.View
@@ -41,6 +42,7 @@ import android.window.OnBackInvokedDispatcher
 import java.io.FileOutputStream
 import java.io.IOException
 import java.util.concurrent.ExecutorService
+import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.Executors
 
 /**
@@ -97,6 +99,12 @@ class MainActivity : Activity() {
 
     private val retry = Runnable { resolve() }
 
+    /** The WebView was destroyed after a renderer crash; the activity is being relaunched. */
+    private var webGone = false
+
+    /** After two renderer crashes in a row, nothing loads until the user asks. */
+    private var holdAfterCrash = false
+
     /** Gladys Plus is shown on purpose, for its login right after the one at home. */
     private var pairing = false
 
@@ -131,6 +139,7 @@ class MainActivity : Activity() {
 
         config = store.load()
         if (config == null) askLocal() else showSnapshot()
+        if (config != null && recoveringFromCrash) afterRendererCrash()
     }
 
     override fun onStart() {
@@ -145,7 +154,9 @@ class MainActivity : Activity() {
 
     override fun onPause() {
         super.onPause()
-        if (pageShown) {
+        // After a renderer crash the WebView is destroyed and the activity relaunched:
+        // nothing to save from it.
+        if (pageShown && !webGone) {
             // Reopening on the login page after logging in would be wrong: "/" chooses.
             store.lastPage = if (Urls.isEntryPage(web.url)) "/" else Urls.pageOf(web.url)
             captureSnapshot()
@@ -160,14 +171,38 @@ class MainActivity : Activity() {
         main.removeCallbacks(sessionCheck)
         // The page is told that it is hidden (visibilitychange): Gladys checks its
         // connection by itself when it is visible again, before sending any command.
-        web.onPause()
-        web.pauseTimers()
+        if (!webGone) {
+            web.onPause()
+            web.pauseTimers()
+        }
     }
 
     override fun onDestroy() {
         io.shutdown()
-        web.destroy()
+        if (!webGone) web.destroy()
         super.onDestroy()
+    }
+
+    /** Says what happened after the page renderer crashed, and stops a crash loop. */
+    private fun afterRendererCrash() {
+        recoveringFromCrash = false
+        if (!renderCrashLoop) {
+            showChip(getString(R.string.status_renderer_restart), spinner = true)
+            return
+        }
+        holdAfterCrash = true
+        showPanel(
+            title = getString(R.string.renderer_loop_title),
+            text = getString(R.string.renderer_loop_text),
+            hint = null,
+            primary =
+                getString(R.string.retry) to {
+                    holdAfterCrash = false
+                    renderCrashLoop = false
+                    hidePanel()
+                    resolve()
+                },
+        )
     }
 
     // ---------------------------------------------------------------- first launch
@@ -261,6 +296,7 @@ class MainActivity : Activity() {
 
     /** Finds where Gladys answers now, then shows it there. */
     private fun resolve() {
+        if (holdAfterCrash || webGone) return
         val answers = config ?: return
         val run = ++generation
         main.removeCallbacks(retry)
@@ -428,7 +464,14 @@ class MainActivity : Activity() {
         }
 
         override fun onRenderProcessGone(view: WebView, detail: android.webkit.RenderProcessGoneDetail): Boolean {
-            // The system killed the page renderer: start again with a fresh WebView.
+            // The page renderer crashed or was killed: start again with a fresh WebView.
+            // Twice within a minute, wait for the user instead of looping.
+            val now = SystemClock.elapsedRealtime()
+            renderCrashLoop = lastRenderCrashAt != 0L && now - lastRenderCrashAt < Timing.RENDER_CRASH_LOOP_MS
+            lastRenderCrashAt = now
+            recoveringFromCrash = true
+            webGone = true
+            pageShown = false
             (view.parent as? ViewGroup)?.removeView(view)
             view.destroy()
             recreate()
@@ -673,9 +716,19 @@ class MainActivity : Activity() {
 
     // ---------------------------------------------------------------- last page snapshot
 
+    /** Runs [task] on the IO thread, unless the activity is already destroyed. */
+    private fun runIo(task: () -> Unit) {
+        if (io.isShutdown) return
+        try {
+            io.execute(task)
+        } catch (_: RejectedExecutionException) {
+            // shut down between the check and the call: the task is not needed any more
+        }
+    }
+
     private fun showSnapshot() {
         val file = store.snapshotFile
-        io.execute {
+        runIo {
             val bitmap = if (file.exists()) BitmapFactory.decodeFile(file.path) else null
             if (bitmap != null) {
                 main.post {
@@ -705,7 +758,7 @@ class MainActivity : Activity() {
         try {
             PixelCopy.request(window, area, bitmap, { result ->
                 if (result != PixelCopy.SUCCESS) return@request
-                io.execute {
+                runIo {
                     try {
                         FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it) }
                     } catch (_: IOException) {
@@ -904,6 +957,11 @@ class MainActivity : Activity() {
     }
 
     private companion object {
+        // Kept across the relaunch that follows a renderer crash (same process).
+        var lastRenderCrashAt = 0L
+        var renderCrashLoop = false
+        var recoveringFromCrash = false
+
         const val REQUEST_FILE = 1
         const val SETUP_STEPS = 2
         const val ICON_ACTIVE_ALPHA = 0.6f

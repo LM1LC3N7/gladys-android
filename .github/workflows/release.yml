@@ -96,7 +96,7 @@ jobs:
           set -euo pipefail
           export SIGNING_STORE_FILE="$RUNNER_TEMP/release.jks"
           echo "$KEYSTORE" | base64 -d > "$SIGNING_STORE_FILE"
-          ./gradlew --no-daemon testDebugUnitTest lintRelease assembleRelease
+          scripts/ci/gradle-retry.sh testDebugUnitTest lintRelease assembleRelease
           rm -f "$SIGNING_STORE_FILE"
           apk="gladys-${{ steps.bump.outputs.version }}.apk"
           cp app/build/outputs/apk/release/app-release.apk "$apk"
