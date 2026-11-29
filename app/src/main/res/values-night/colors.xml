@@ -13,4 +13,5 @@
     <color name="inverse_on_surface">#2F3036</color>
     <color name="inverse_primary">#2A5BC4</color>
     <color name="error">#FFB4AB</color>
+    <color name="ic_launcher_background">#1C2533</color>
 </resources>

@@ -6,6 +6,12 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Icon in dark mode: the official Gladys logo keeps its colors on a very dark gray
+  background instead of white, and the themed (one-color) icon is gone, as the
+  official Gladys icons have none.
+
 ## [0.2.1] - 2026-11-29
 
 ### Fixed
