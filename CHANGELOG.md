@@ -6,6 +6,13 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- The app closed when the WebView page renderer crashed: the snapshot saved while
+  relaunching ran on a stopped thread. The relaunch now skips the destroyed
+  WebView, says what happened, and stops after two crashes within a minute
+  (retry button) instead of looping.
+
 ### Added
 
 - First launch: Gladys at home (address, `http://gladys.local` of GladysOS suggested) and

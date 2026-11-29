@@ -65,6 +65,9 @@
     <string name="login_refused">Login refused: check the email and the password.</string>
     <string name="login_show_password">Show the password</string>
     <string name="login_hide_password">Hide the password</string>
+    <string name="status_renderer_restart">The Gladys page stopped: opening it again…</string>
+    <string name="renderer_loop_title">The Gladys page keeps stopping</string>
+    <string name="renderer_loop_text">It stopped twice in a row, which may come from Gladys itself or from the WebView. Try again in a moment.</string>
     <string name="no_app_for_link">No app can open this link.</string>
     <string name="url_plus_offer">https://gladysassistant.com/plus/</string>
 </resources>

@@ -59,6 +59,9 @@
     <string name="login_refused">Connexion refusée : vérifiez l\'e-mail et le mot de passe.</string>
     <string name="login_show_password">Afficher le mot de passe</string>
     <string name="login_hide_password">Masquer le mot de passe</string>
+    <string name="status_renderer_restart">La page de Gladys s\'est arrêtée : réouverture…</string>
+    <string name="renderer_loop_title">La page de Gladys s\'arrête en boucle</string>
+    <string name="renderer_loop_text">Elle s\'est arrêtée deux fois de suite, ce qui peut venir de Gladys elle-même ou de la WebView. Réessayez dans un moment.</string>
     <string name="no_app_for_link">Aucune application ne peut ouvrir ce lien.</string>
     <string name="url_plus_offer">https://gladysassistant.com/fr/plus/</string>
 </resources>
