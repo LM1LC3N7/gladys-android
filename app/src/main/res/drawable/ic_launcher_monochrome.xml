@@ -1,24 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Themed icon (Android 13+): the same shapes in one color, the system tints them. -->
+<!-- Themed icon (Android 13+): one color, the system tints it. The color logo tells its
+     inner ring from its outer arc by their gradients; in one color they would merge
+     into a blob, so here they are drawn apart (inner ring, a gap, a thinner outer arc
+     starting where the color arc starts), and a gap is cut around the house badge, as
+     the white ring does on the color icon. The clip path keeps everything but a 10 dp
+     circle around the badge: square clockwise, circle counterclockwise (nonzero rule). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <group
-        android:scaleX="0.15"
-        android:scaleY="0.15"
-        android:translateX="14.6"
-        android:translateY="14.6">
-        <path
-            android:pathData="M199.7,120.6 A147,147 0 1,0 403,256"
-            android:strokeColor="#FF000000"
-            android:strokeLineCap="round"
-            android:strokeWidth="61" />
-        <path
-            android:pathData="M256,148.5 A107.5,107.5 0 1,1 256,363.5 A107.5,107.5 0 1,1 256,148.5 Z"
-            android:strokeColor="#FF000000"
-            android:strokeWidth="61" />
+    <group>
+        <clip-path
+            android:pathData="M0,0 H108 V108 H0 Z M70,60 A10,10 0 1,0 70,80 A10,10 0 1,0 70,60 Z" />
+        <group
+            android:scaleX="0.15"
+            android:scaleY="0.15"
+            android:translateX="14.6"
+            android:translateY="14.6">
+            <path
+                android:pathData="M241.7,92.7 A164,164 0 1,0 420,256"
+                android:strokeColor="#FF000000"
+                android:strokeLineCap="round"
+                android:strokeWidth="44" />
+            <path
+                android:pathData="M256,156 A100,100 0 1,1 256,356 A100,100 0 1,1 256,156 Z"
+                android:strokeColor="#FF000000"
+                android:strokeWidth="56" />
+        </group>
     </group>
     <path
         android:fillColor="#FF000000"
