@@ -13,6 +13,8 @@ All notable changes are documented here. The format follows
   WebView, says what happened, and stops after two crashes within a minute
   (retry button) instead of looping.
 
+## [0.2.0] - 2026-11-29
+
 ### Added
 
 - First launch: Gladys at home (address, `http://gladys.local` of GladysOS suggested) and
