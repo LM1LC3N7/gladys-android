@@ -8,6 +8,9 @@ All notable changes are documented here. The format follows
 
 ### Fixed
 
+- Themed icon (Android 13+, dark mode): the logo no longer merges into a blob. Its
+  inner ring and outer arc are drawn apart, and a gap is cut around the house
+  badge, as on the color icon (reported on the forum).
 - The app closed when the WebView page renderer crashed: the snapshot saved while
   relaunching ran on a stopped thread. The relaunch now skips the destroyed
   WebView, says what happened, and stops after two crashes within a minute
