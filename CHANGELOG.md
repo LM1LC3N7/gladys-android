@@ -6,6 +6,8 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-11-29
+
 ### Fixed
 
 - Themed icon (Android 13+, dark mode): the logo no longer merges into a blob. Its
