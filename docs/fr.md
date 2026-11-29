@@ -23,7 +23,8 @@ officielle.
 - **Le style d'Android** : Material 3, aux couleurs de votre fond d'écran sur
   Android 12+ (Material You), thèmes clair et sombre, écran de démarrage du
   système. L'icône reprend le logo de Gladys avec un petit badge maison, pour ne
-  pas la confondre avec l'application web de Gladys.
+  pas la confondre avec l'application web de Gladys. Le logo garde ses couleurs
+  officielles ; en mode sombre, son fond blanc devient gris très foncé.
 
 ## Fonctionnement
 

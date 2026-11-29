@@ -19,7 +19,8 @@ answers on your network (`http://gladys.lan` for example), and through
 - **Looks like Android**: Material 3, with the colors of your wallpaper on
   Android 12+ (Material You), light and dark themes, the system splash screen.
   The icon is the Gladys logo with a small house badge, so that it is not
-  mistaken for the Gladys web app.
+  mistaken for the Gladys web app. The logo keeps its official colors; in dark
+  mode its white background turns very dark gray.
 
 ## How it works
 

@@ -57,5 +57,7 @@ app/src/test/...     RoutingTest
   `res/values*/colors.xml` (dynamic system palettes in `values-v31`), type scale
   and buttons in `themes.xml`. Use the roles, never raw colors in layouts.
 - Icon: Gladys logo redrawn in `drawable/gladys_logo.xml` + house badge
-  (`ic_launcher_foreground.xml`, `ic_launcher_monochrome.xml`).
+  (`ic_launcher_foreground.xml`) on `@color/ic_launcher_background`: white, very dark
+  gray in dark mode (`values-night`), the logo always in its official colors. No
+  monochrome layer: themed icons would draw the logo as a one-color silhouette.
 - Style: Kotlin official style, comments in English explain why.

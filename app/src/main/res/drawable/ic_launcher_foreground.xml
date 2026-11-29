@@ -48,9 +48,10 @@
             </aapt:attr>
         </path>
     </group>
-    <!-- House badge: white ring, Gladys blue disc, white house. -->
+    <!-- House badge: a ring of the icon background (white, dark gray in dark mode),
+         Gladys blue disc, white house. -->
     <path
-        android:fillColor="#FFFFFFFF"
+        android:fillColor="@color/ic_launcher_background"
         android:pathData="M70,60 A10,10 0 1,1 70,80 A10,10 0 1,1 70,60 Z" />
     <path
         android:fillColor="#FF0052D4"
