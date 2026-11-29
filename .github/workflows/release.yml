@@ -100,7 +100,8 @@ jobs:
           rm -f "$SIGNING_STORE_FILE"
           apk="gladys-${{ steps.bump.outputs.version }}.apk"
           cp app/build/outputs/apk/release/app-release.apk "$apk"
-          "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs "$apk" | head -3
+          apksigner="$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)"
+          "$apksigner" verify --print-certs "$apk" | grep -E 'DN:|SHA-256'
           sha256sum "$apk" > "$apk.sha256"
 
       - name: Commit, tag and publish
